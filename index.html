@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>Sunset Dojo Shadow Duel</title>
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='58%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%23fff2b2'/%3E%3Cstop offset='55%25' stop-color='%23e87a1e'/%3E%3Cstop offset='100%25' stop-color='%231b0605'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='34' r='16' fill='%23ffdf8a' opacity='0.85'/%3E%3Cpath d='M16 18h32v4H16zm4 6h24v3H20zm3 3h4v22h-4zm14 0h4v22h-4z' fill='%23080405'/%3E%3C/svg%3E" />
   <style>
     * {
@@ -197,9 +198,16 @@
           trailColor: "rgba(255, 58, 58, 0.95)", glowColor: "#ff3232",
           stats: { speed: 0.74, reach: 0.98, damage: 0.98, crit: 0.32 },
         },
+        rifle: {
+          id: "rifle", name: "MARKSMAN RIFLE", subtitle: "Scoped Ricochet Rifle", category: "Firearm", rarity: "EPIC", gripType: "two_hand",
+          hiddenInShop: true, cost: 0, baseDamage: 0.78, speed: 0.78, range: 0.84, critChance: 0.18, specialId: "shadowSpecial",
+          speedMult: 0.92, damageMult: 1.18, lungeMult: 1.10, hitboxRadiusBonus: 8, reachPx: 88,
+          trailColor: "rgba(255, 165, 65, 0.9)", glowColor: "#ff4838",
+          stats: { speed: 0.78, reach: 0.84, damage: 0.78, crit: 0.18 },
+        },
       };
       const WeaponConfig = WEAPON_CATALOG;
-      const WEAPON_IDS = Object.keys(WEAPON_CATALOG);
+      const WEAPON_IDS = Object.keys(WEAPON_CATALOG).filter((k) => !WEAPON_CATALOG[k].hiddenInShop);
 
       const AuraConfig = {
         cyan: { id: "cyan", name: "ELECTRIC CYAN", color: "#39e6ff", trail: "rgba(80, 238, 255, 0.88)", cost: 0 },
@@ -218,40 +226,60 @@
 
       const ENEMY_ROSTER = [
         {
-          id: "ronin", tier: 1, name: "THE RONIN", title: "The First Trial", arenaId: "sunset", weaponId: "unarmed", difficulty: "EASY",
-          glowColor: "#ffb84d", headStyle: "kasa", shoulderArmor: false, cloak: false, scale: 1.0, bounty: 150,
-          trait: "Telegraphed strikes, bamboo kasa hat",
-          story: "A disgraced dojo guardian testing whether your shadow form is worthy of leaving the courtyard.",
-          quote: "\"Step forward, wanderer. Let us see if your shadow carries weight.\"",
-          tauntWin: "\"You are not yet ready to leave these walls.\"",
-          tauntLose: "\"Well struck. The outer road awaits you.\"",
-          ai: { reactionBase: 0.32, guardChance: 0.25, parryChance: 0.02, dashRate: 0.005, sweepRate: 0.12 },
+          id: "spiky", tier: 1, name: "SPIKY", title: "Warden of the Piercing Floor", arenaId: "sunset", weaponId: "spear", difficulty: "EASY",
+          glowColor: "#ffb84d", headStyle: "spiky", shoulderArmor: true, spikyArmor: true, cloak: false, scale: 1.0, bounty: 180,
+          trait: "Spear footsies & Predictive Floor Spikes",
+          story: "Guardian 1 of 5 — a spiked sentinel who reads every footstep to erupt blades from the floorboards.",
+          quote: "\"Stand still, leap, or rush—the floor itself already knows your next step.\"",
+          tauntWin: "\"Every step you took led straight onto my steel.\"",
+          tauntLose: "\"Sharp footing... the next Guardians will not be so forgiving.\"",
+          ai: { reactionBase: 0.28, guardChance: 0.34, parryChance: 0.04, dashRate: 0.014, sweepRate: 0.14 },
         },
         {
-          id: "viper", tier: 2, name: "VIPER", title: "Blade in the Mist", arenaId: "bamboo", weaponId: "daggers", difficulty: "NORMAL",
-          glowColor: "#38f29e", headStyle: "hood", shoulderArmor: false, cloak: false, scale: 1.0, shurikenRate: 0.022, bounty: 200,
+          id: "targeter", tier: 2, name: "TARGETER", title: "The Ricochet Marksman", arenaId: "sunset", weaponId: "rifle", difficulty: "NORMAL",
+          glowColor: "#ff3b3b", headStyle: "kasa", shoulderArmor: false, spikyArmor: false, cyberLimbs: true, cyberScarf: true, cloak: false, scale: 1.0, bounty: 200,
+          trait: "Rifle strikes & 10-15s Ricochet Bullet",
+          story: "Guardian 2 of 5 — a cybernetic marksman whose golden shells bounce endlessly across the dojo walls.",
+          quote: "\"My rifle only needs one round. Watch every wall, shadow.\"",
+          tauntWin: "\"No corner can hide you from the ricochet.\"",
+          tauntLose: "\"You read the trajectory... impressive.\"",
+          ai: { reactionBase: 0.25, guardChance: 0.40, parryChance: 0.04, dashRate: 0.015, sweepRate: 0.16 },
+        },
+        {
+          id: "viper", tier: 3, name: "VIPER", title: "Blade in the Mist", arenaId: "bamboo", weaponId: "daggers", difficulty: "NORMAL",
+          glowColor: "#38f29e", headStyle: "hood", shoulderArmor: false, cloak: false, scale: 1.0, shurikenRate: 0.022, bounty: 220,
           trait: "Fast forward dashes, sweeps & shurikens",
-          story: "A silent assassin hired to cut down challengers before they reach the pagoda.",
+          story: "Guardian 3 of 5 — a silent assassin hired to cut down challengers before they reach the pagoda.",
           quote: "\"The mist hides many blades. None of them will miss.\"",
           tauntWin: "\"Too slow for the bamboo shadows.\"",
           tauntLose: "\"Impossible... how did you read my steel?\"",
-          ai: { reactionBase: 0.22, guardChance: 0.45, parryChance: 0.04, dashRate: 0.026, sweepRate: 0.30 },
+          ai: { reactionBase: 0.22, guardChance: 0.45, parryChance: 0.05, dashRate: 0.026, sweepRate: 0.30 },
         },
         {
-          id: "kage", tier: 3, name: "KAGE", title: "Iron Tempest", arenaId: "storm", weaponId: "katana", difficulty: "HARD",
-          glowColor: "#b87aff", headStyle: "kabuto", shoulderArmor: true, cloak: false, scale: 1.04, bounty: 250,
+          id: "kage", tier: 4, name: "KAGE", title: "Iron Tempest", arenaId: "storm", weaponId: "katana", difficulty: "HARD",
+          glowColor: "#b87aff", headStyle: "kabuto", shoulderArmor: true, cloak: false, scale: 1.04, bounty: 260,
           trait: "Tight footsies, 3-hit combos & parries",
-          story: "The undefeated champion of the northern gates who guards the secret of the Blood Reaper.",
+          story: "Guardian 4 of 5 — the undefeated champion of the northern gates who commands storm and steel.",
           quote: "\"Many challengers have broken against my blade. Stand your ground!\"",
           tauntWin: "\"Return when your guard is unbroken.\"",
-          tauntLose: "\"You have earned the path to the Sovereign.\"",
+          tauntLose: "\"You have earned the path to the Iron Titan.\"",
           ai: { reactionBase: 0.15, guardChance: 0.65, parryChance: 0.12, dashRate: 0.015, sweepRate: 0.18 },
         },
         {
-          id: "grandmaster", tier: 4, name: "GRANDMASTER", title: "Sovereign of Ash", arenaId: "storm", weaponId: "blood_reaper", difficulty: "BOSS",
-          glowColor: "#ff3838", headStyle: "horned", shoulderArmor: true, cloak: true, scale: 1.12, energyRegen: 0.055, doubleDash: true, darkAura: true, bounty: 400,
+          id: "kuro", tier: 5, name: "KURO", title: "Titan of Iron", arenaId: "storm", weaponId: "axe", difficulty: "HARD",
+          glowColor: "#ff7438", headStyle: "horned", shoulderArmor: true, cloak: false, scale: 1.08, bounty: 320,
+          trait: "Crushing battle axe & heavy guard breaks",
+          story: "Guardian 5 of 5 — the final gatekeeper standing between you and Grandmaster Shadow.",
+          quote: "\"No wooden guard can withstand the weight of iron. Face me!\"",
+          tauntWin: "\"Crushed beneath the storm.\"",
+          tauntLose: "\"The gates open... face the Sovereign of Ash.\"",
+          ai: { reactionBase: 0.13, guardChance: 0.68, parryChance: 0.10, dashRate: 0.016, sweepRate: 0.20 },
+        },
+        {
+          id: "grandmaster", tier: 6, name: "GRANDMASTER", title: "Sovereign of Ash", arenaId: "storm", weaponId: "blood_reaper", difficulty: "BOSS",
+          glowColor: "#ff3838", headStyle: "horned", shoulderArmor: true, cloak: true, scale: 1.12, energyRegen: 0.055, doubleDash: true, darkAura: true, bounty: 500,
           trait: "Blood Reaper & Blood Storm Vortex",
-          story: "The ancient master who forged the Blood Reaper in exile—beat him to claim mastery over the dojo.",
+          story: "Final Boss — the ancient master who forged the Blood Reaper in exile. Beat him to claim mastery.",
           quote: "\"I forged the Blood Reaper in ash and shadow. Kneel before its edge!\"",
           tauntWin: "\"Ash returns to ash. The dojo remains mine.\"",
           tauntLose: "\"The Blood Reaper acknowledges a new master...\"",
@@ -262,7 +290,7 @@
 
       const BossTraits = {
         getDefault() {
-          return { name: "SHADOW", title: "", glowColor: Config.RED_GLOW, headStyle: "topknot", shoulderArmor: false, cloak: false, scale: 1.0, energyRegen: 0, shurikenRate: 0, doubleDash: false, darkAura: false, ai: null };
+          return { id: "default", name: "SHADOW", title: "", glowColor: Config.RED_GLOW, headStyle: "topknot", shoulderArmor: false, spikyArmor: false, cyberLimbs: false, cyberScarf: false, cloak: false, scale: 1.0, energyRegen: 0, shurikenRate: 0, doubleDash: false, darkAura: false, ai: null };
         },
       };
 
@@ -279,9 +307,12 @@
           armorLevel: 1, spiritLevel: 1,
           selectedAura: "cyan",
           unlockedAuras: { cyan: true, gold: false, violet: false, crimson: false },
-          highestCleared: 0, bestSurvivalWave: 0, goldenGlint: false, nightmareUnlocked: false,
+          highestCleared: 0, bestSurvivalWave: 0, tournamentStage: 0, deathMatchWins: 0, xp: 0, stamina: 1.0, goldenGlint: false, nightmareUnlocked: false,
           achievements: { Champion: false, FlawlessRound: false, BossSlayer: false },
         },
+        getLevel() { return 1 + Math.floor((this.data.xp || 0) / 100); },
+        getXpProgress() { return ((this.data.xp || 0) % 100) / 100; },
+        addXp(amount) { this.data.xp = Math.max(0, (this.data.xp || 0) + Math.round(amount)); this.save(); },
         load() {
           try {
             const raw = localStorage.getItem(this.STORAGE_KEY);
@@ -297,6 +328,10 @@
               if (p.unlockedAuras) this.data.unlockedAuras = { ...this.data.unlockedAuras, ...p.unlockedAuras };
               if (typeof p.highestCleared === "number") this.data.highestCleared = p.highestCleared;
               if (typeof p.bestSurvivalWave === "number") this.data.bestSurvivalWave = p.bestSurvivalWave;
+              if (typeof p.tournamentStage === "number") this.data.tournamentStage = Math.max(0, Math.min(3, p.tournamentStage));
+              if (typeof p.deathMatchWins === "number") this.data.deathMatchWins = Math.max(0, p.deathMatchWins);
+              if (typeof p.xp === "number") this.data.xp = Math.max(0, p.xp);
+              if (typeof p.stamina === "number") this.data.stamina = Math.max(0.2, Math.min(1, p.stamina));
               this.data.goldenGlint = !!p.goldenGlint;
               this.data.nightmareUnlocked = !!p.nightmareUnlocked;
               if (p.achievements) this.data.achievements = { ...this.data.achievements, ...p.achievements };
@@ -311,7 +346,12 @@
         recordTierClear(tierIndex) {
           let bounty = 0;
           if (tierIndex + 1 > this.data.highestCleared) { this.data.highestCleared = tierIndex + 1; bounty = TournamentConfig[tierIndex].bounty || 150; }
-          if (tierIndex === TournamentConfig.length - 1) { this.data.achievements.Champion = true; this.data.achievements.BossSlayer = true; this.data.goldenGlint = true; this.data.nightmareUnlocked = true; }
+          if (tierIndex === TournamentConfig.length - 1) {
+            this.data.achievements.Champion = true; this.data.achievements.BossSlayer = true;
+            this.data.goldenGlint = true; this.data.nightmareUnlocked = true;
+            this.data.unlockedWeapons.blood_reaper = true;
+            this.data.unlockedAuras.gold = true;
+          }
           this.save(); return bounty;
         },
         recordFlawlessRound() { if (!this.data.achievements.FlawlessRound) { this.data.achievements.FlawlessRound = true; this.save(); } },
@@ -325,7 +365,7 @@
             armorLevel: 1, spiritLevel: 1,
             selectedAura: "cyan",
             unlockedAuras: { cyan: true, gold: false, violet: false, crimson: false },
-            highestCleared: 0, bestSurvivalWave: 0, goldenGlint: false, nightmareUnlocked: false,
+            highestCleared: 0, bestSurvivalWave: 0, tournamentStage: 0, deathMatchWins: 0, xp: 0, stamina: 1.0, goldenGlint: false, nightmareUnlocked: false,
             achievements: { Champion: false, FlawlessRound: false, BossSlayer: false },
           };
           try { localStorage.removeItem(this.STORAGE_KEY); } catch (_) {}
@@ -473,14 +513,43 @@
           }
           return buf;
         },
+        ambientFilter: null, ambientPhase: "silence", ambientTimer: 2.5,
         startAmbientWind() {
           if (!this.ctx || !this.pinkBuffer) return;
           const src = this.ctx.createBufferSource(); src.buffer = this.pinkBuffer; src.loop = true;
-          const filter = this.ctx.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.value = 340; filter.Q.value = 0.8;
-          this.ambientGain = this.ctx.createGain(); this.ambientGain.gain.value = this.muted ? 0 : 0.028;
-          src.connect(filter); filter.connect(this.ambientGain); this.ambientGain.connect(this.ambienceBus || this.master); src.start();
+          this.ambientFilter = this.ctx.createBiquadFilter(); this.ambientFilter.type = "bandpass"; this.ambientFilter.frequency.value = 340; this.ambientFilter.Q.value = 0.8;
+          this.ambientGain = this.ctx.createGain(); this.ambientGain.gain.value = 0;
+          src.connect(this.ambientFilter); this.ambientFilter.connect(this.ambientGain); this.ambientGain.connect(this.ambienceBus || this.master); src.start();
         },
-        setPaused(paused) { if (this.ambientGain && this.ctx) this.ambientGain.gain.setTargetAtTime(this.muted || paused ? 0 : 0.028, this.ctx.currentTime, 0.08); },
+        updateAmbience(dt, arenaId, isPaused) {
+          if (!this.ambientGain || !this.ctx) return;
+          if (this.muted || isPaused) {
+            this.ambientGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
+            return;
+          }
+          this.ambientTimer -= dt;
+          if (this.ambientTimer <= 0) {
+            if (this.ambientPhase === "silence") {
+              this.ambientPhase = "gust";
+              this.ambientTimer = 2.4 + Math.random() * 2.2;
+              if (this.ambientFilter) {
+                this.ambientFilter.frequency.setTargetAtTime(arenaId === "storm" ? 680 : arenaId === "bamboo" ? 440 : 320, this.ctx.currentTime, 0.4);
+              }
+              this.ambientGain.gain.setTargetAtTime(arenaId === "storm" ? 0.024 : 0.018, this.ctx.currentTime, 0.6);
+              if (arenaId !== "storm" && Math.random() < 0.45 && this.ready()) {
+                const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+                o.type = "sine"; o.frequency.setValueAtTime(arenaId === "bamboo" ? 1174 : 880, t);
+                g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.022, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0005, t + 1.4);
+                o.connect(g); g.connect(this.ambienceBus || this.master); o.start(t); o.stop(t + 1.45);
+              }
+            } else {
+              this.ambientPhase = "silence";
+              this.ambientTimer = 3.2 + Math.random() * 3.8;
+              this.ambientGain.gain.setTargetAtTime(0.002, this.ctx.currentTime, 0.8);
+            }
+          }
+        },
+        setPaused(paused) { if (this.ambientGain && this.ctx) this.ambientGain.gain.setTargetAtTime(this.muted || paused ? 0 : (this.ambientPhase === "gust" ? 0.02 : 0.002), this.ctx.currentTime, 0.08); },
         setVolume(vol) { AudioMixer.setMaster(vol); },
         toggleMute() { this.muted = !this.muted; if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : AudioMixer.getMaster(), this.ctx.currentTime, 0.02); return this.muted; },
         ready() { return this.unlocked && !this.muted && this.ctx && this.ctx.state === "running"; },
@@ -510,6 +579,13 @@
           o.type = "sine"; o.frequency.setValueAtTime(115, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.065);
           g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
           o.connect(g); g.connect(this.compressor); o.start(t); o.stop(t + 0.075);
+        },
+        playRoll() {
+          if (!this.ready()) return; const t = this.ctx.currentTime;
+          const s = this.ctx.createBufferSource(); s.buffer = this.pinkBuffer;
+          const f = this.ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.setValueAtTime(420, t); f.frequency.exponentialRampToValueAtTime(190, t + 0.24); f.Q.value = 1.2;
+          const g = this.ctx.createGain(); g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.22, t + 0.04); g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+          s.connect(f); f.connect(g); g.connect(this.compressor); s.start(t); s.stop(t + 0.28);
         },
         playThunder() {
           if (!this.ready()) return; const t = this.ctx.currentTime, s = this.ctx.createBufferSource(); s.buffer = this.pinkBuffer;
@@ -589,6 +665,54 @@
           bg.gain.setValueAtTime(0.001, t); bg.gain.setValueAtTime(0.38, t + 0.12); bg.gain.exponentialRampToValueAtTime(0.001, t + 0.46);
           b.connect(bg); bg.connect(this.compressor); b.start(t + 0.12); b.stop(t + 0.48);
         },
+        playSpikeHum() {
+          if (!this.ready()) return; const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = "triangle"; o.frequency.setValueAtTime(320, t); o.frequency.exponentialRampToValueAtTime(560, t + 0.36);
+          g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.11, t + 0.08); g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+          o.connect(g); g.connect(this.compressor); o.start(t); o.stop(t + 0.44);
+        },
+        playRifleCock() {
+          if (!this.ready()) return; const t = this.ctx.currentTime;
+          [1650, 2250].forEach((f, idx) => {
+            const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = "square"; o.frequency.setValueAtTime(f, t + idx * 0.07);
+            g.gain.setValueAtTime(0.001, t); g.gain.setValueAtTime(0.09, t + idx * 0.07); g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.07 + 0.045);
+            o.connect(g); g.connect(this.compressor); o.start(t + idx * 0.07); o.stop(t + idx * 0.07 + 0.05);
+          });
+        },
+        playRifleShot() {
+          if (!this.ready()) return; const t = this.ctx.currentTime;
+          const n = this.ctx.createBufferSource(); n.buffer = this.whiteBuffer;
+          const f = this.ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.setValueAtTime(1600, t); f.frequency.exponentialRampToValueAtTime(320, t + 0.18);
+          const g = this.ctx.createGain(); g.gain.setValueAtTime(0.36, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.20);
+          n.connect(f); f.connect(g); g.connect(this.compressor); n.start(t); n.stop(t + 0.22);
+          const o = this.ctx.createOscillator(), og = this.ctx.createGain(); o.type = "sine";
+          o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+          og.gain.setValueAtTime(0.34, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+          o.connect(og); og.connect(this.compressor); o.start(t); o.stop(t + 0.16);
+        },
+        playBeep() {
+          if (!this.ready()) return; const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(1760, t);
+          g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+          o.connect(g); g.connect(this.compressor); o.start(t); o.stop(t + 0.065);
+        },
+        playExplosion() {
+          if (!this.ready()) return; const t = this.ctx.currentTime;
+          const s = this.ctx.createBufferSource(); s.buffer = this.pinkBuffer;
+          const f = this.ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(620, t); f.frequency.exponentialRampToValueAtTime(80, t + 0.55);
+          const g = this.ctx.createGain(); g.gain.setValueAtTime(0.45, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.60);
+          s.connect(f); f.connect(g); g.connect(this.compressor); s.start(t); s.stop(t + 0.62);
+        },
+        playBossAwaken() {
+          if (!this.ready()) return;
+          this.playGong();
+          const t = this.ctx.currentTime;
+          const r = this.ctx.createOscillator(), rg = this.ctx.createGain();
+          r.type = "sawtooth"; r.frequency.setValueAtTime(52, t); r.frequency.exponentialRampToValueAtTime(148, t + 0.95);
+          const rf = this.ctx.createBiquadFilter(); rf.type = "lowpass"; rf.frequency.setValueAtTime(260, t); rf.frequency.exponentialRampToValueAtTime(920, t + 0.95);
+          rg.gain.setValueAtTime(0.001, t); rg.gain.linearRampToValueAtTime(0.24, t + 0.22); rg.gain.exponentialRampToValueAtTime(0.001, t + 1.15);
+          r.connect(rf); rf.connect(rg); rg.connect(this.compressor); r.start(t); r.stop(t + 1.18);
+        },
       };
 
       // =========================================================================
@@ -624,20 +748,25 @@
             this.lightningTimer -= dt; if (this.lightningTimer <= 0) { this.triggerLightning(); this.lightningTimer = 5.5 + Math.random() * 6.5; }
           }
         },
-        triggerLightning() {
-          this.lightningAlpha = 0.78; const startX = 180 + Math.random() * (Config.WIDTH - 360); this.boltPoints = [{ x: startX, y: 0 }];
+        triggerLightning(alpha = 0.78) {
+          this.lightningAlpha = Math.max(this.lightningAlpha, alpha); const startX = 180 + Math.random() * (Config.WIDTH - 360); this.boltPoints = [{ x: startX, y: 0 }];
           let cx = startX, cy = 0; while (cy < 360) { cx += (Math.random() - 0.5) * 44; cy += 32 + Math.random() * 28; this.boltPoints.push({ x: cx, y: cy }); }
           SoundFX.playThunder();
         },
         draw(ctx, time, arenaId) {
           ctx.save();
           const balanced = SettingsStore.isBalancedVfx(), step = balanced ? 2 : 1;
+          const desp = !!(GameLoop.enemy && GameLoop.enemy.desperation);
+          if (desp && arenaId === "storm") {
+            ctx.fillStyle = "rgba(58, 8, 28, 0.28)";
+            ctx.fillRect(0, 0, Config.WIDTH, Config.HEIGHT);
+          }
           if (arenaId === "sunset") { for (let i = 0; i < this.embers.length; i += step) { const e = this.embers[i]; ctx.fillStyle = `rgba(255, 196, 88, ${e.alpha * (0.65 + 0.35 * Math.sin(time * 6 + e.phase))})`; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill(); } }
           else if (arenaId === "bamboo") {
             if (!balanced) { ctx.shadowColor = "#58ffe2"; ctx.shadowBlur = 8; }
             for (let i = 0; i < this.fireflies.length; i += step) { const f = this.fireflies[i]; ctx.fillStyle = `rgba(88, 255, 226, ${0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * 3.5 + f.phase))})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill(); }
           } else if (arenaId === "storm") {
-            ctx.strokeStyle = "rgba(175, 200, 240, 0.28)"; ctx.lineWidth = 1.2; ctx.beginPath();
+            ctx.strokeStyle = desp ? "rgba(255, 130, 145, 0.38)" : "rgba(175, 200, 240, 0.28)"; ctx.lineWidth = desp ? 1.5 : 1.2; ctx.beginPath();
             for (let i = 0; i < this.rain.length; i += step) { const r = this.rain[i]; ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - r.len * 0.24, r.y + r.len); } ctx.stroke();
             for (let i = 0; i < this.splashes.length; i++) { const s = this.splashes[i]; if (!s.active) continue; ctx.strokeStyle = `rgba(180, 210, 255, ${s.life * 0.45})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(s.x, s.y, (1 - s.life) * 8 + 2, (1 - s.life) * 2.5 + 1, 0, 0, Math.PI * 2); ctx.stroke(); }
           }
@@ -910,6 +1039,7 @@
         airSlashWindup: { pelvisY: -82, pelvisAngle: 8, torsoAngle: 16, neckAngle: -8, headAngle: -6, lUpperArm: 54, lLowerArm: -74, rUpperArm: 142, rLowerArm: -56, lUpperLeg: 102, lLowerLeg: 96, lFoot: -52, rUpperLeg: 224, rLowerLeg: -76, rFoot: -56, katanaAngle: -68 },
         airSlashActive: { pelvisY: -82, pelvisAngle: 18, torsoAngle: 32, neckAngle: -18, headAngle: -12, lUpperArm: -44, lLowerArm: -72, rUpperArm: 74, rLowerArm: -6, lUpperLeg: 118, lLowerLeg: 78, lFoot: -54, rUpperLeg: 228, rLowerLeg: -66, rFoot: -58, katanaAngle: 18 },
         shurikenWindup: { pelvisY: -84, pelvisAngle: -6, torsoAngle: 4, neckAngle: 2, headAngle: -4, lUpperArm: 46, lLowerArm: -86, rUpperArm: -68, rLowerArm: -92, lUpperLeg: 142, lLowerLeg: 34, lFoot: -86, rUpperLeg: 216, rLowerLeg: -34, rFoot: -92 },
+        rifleAim: { pelvisY: -78, pelvisAngle: 8, torsoAngle: 12, neckAngle: -8, headAngle: -4, lUpperArm: 78, lLowerArm: -28, rUpperArm: 86, rLowerArm: -52, lUpperLeg: 136, lLowerLeg: 48, lFoot: -88, rUpperLeg: 224, rLowerLeg: -32, rFoot: -92, katanaAngle: 0 },
         shurikenActive: { pelvisY: -84, pelvisAngle: 10, torsoAngle: 18, neckAngle: -10, headAngle: -8, lUpperArm: -24, lLowerArm: -92, rUpperArm: 84, rLowerArm: -6, lUpperLeg: 138, lLowerLeg: 34, lFoot: -86, rUpperLeg: 222, rLowerLeg: -28, rFoot: -94 },
         katanaWindup: { pelvisY: -84, pelvisAngle: -8, torsoAngle: -6, neckAngle: 6, headAngle: 2, lUpperArm: 46, lLowerArm: -82, rUpperArm: 136, rLowerArm: -58, lUpperLeg: 148, lLowerLeg: 34, lFoot: -86, rUpperLeg: 214, rLowerLeg: -36, rFoot: -90, katanaAngle: -62 },
         katanaActive: { pelvisY: -80, pelvisAngle: 16, torsoAngle: 24, neckAngle: -14, headAngle: -10, lUpperArm: -26, lLowerArm: -88, rUpperArm: 68, rLowerArm: -10, lUpperLeg: 130, lLowerLeg: 42, lFoot: -86, rUpperLeg: 228, rLowerLeg: -22, rFoot: -96, katanaAngle: 14 },
@@ -928,11 +1058,17 @@
         reaperHeavyActive: { pelvisY: -68, pelvisAngle: 22, torsoAngle: 36, neckAngle: -20, headAngle: -10, lUpperArm: -28, lLowerArm: -86, rUpperArm: 44, rLowerArm: -8, lUpperLeg: 126, lLowerLeg: 52, lFoot: -88, rUpperLeg: 232, rLowerLeg: -28, rFoot: -94, katanaAngle: 38 },
         bloodStormWindup: { pelvisY: -70, pelvisAngle: 14, torsoAngle: 24, neckAngle: -14, headAngle: -8, lUpperArm: -42, lLowerArm: -72, rUpperArm: -56, rLowerArm: -84, lUpperLeg: 124, lLowerLeg: 68, lFoot: -90, rUpperLeg: 228, rLowerLeg: -52, rFoot: -90, katanaAngle: -45 },
         bloodStormActive: { pelvisY: -80, pelvisAngle: 18, torsoAngle: 28, neckAngle: -16, headAngle: -10, lUpperArm: -48, lLowerArm: -42, rUpperArm: 92, rLowerArm: -8, lUpperLeg: 132, lLowerLeg: 42, lFoot: -88, rUpperLeg: 234, rLowerLeg: -24, rFoot: -94, katanaAngle: 12 },
+        lungeElbowActive: { pelvisY: -72, pelvisAngle: 20, torsoAngle: 32, neckAngle: -18, headAngle: -10, lUpperArm: -38, lLowerArm: -84, rUpperArm: 96, rLowerArm: -88, lUpperLeg: 120, lLowerLeg: 56, lFoot: -88, rUpperLeg: 238, rLowerLeg: -22, rFoot: -96, katanaAngle: 8 },
+        lowHookWindup: { pelvisY: -54, pelvisAngle: 12, torsoAngle: 20, neckAngle: -12, headAngle: -6, lUpperArm: 42, lLowerArm: -94, rUpperArm: -28, rLowerArm: -82, lUpperLeg: 112, lLowerLeg: 80, lFoot: -94, rUpperLeg: 236, rLowerLeg: -76, rFoot: -86, katanaAngle: 22 },
+        lowHookActive: { pelvisY: -58, pelvisAngle: 14, torsoAngle: 22, neckAngle: -14, headAngle: -8, lUpperArm: 28, lLowerArm: -88, rUpperArm: 108, rLowerArm: -68, lUpperLeg: 116, lLowerLeg: 74, lFoot: -92, rUpperLeg: 234, rLowerLeg: -68, rFoot: -88, katanaAngle: -24 },
+        backFlipWindup: { pelvisY: -64, pelvisAngle: -16, torsoAngle: -18, neckAngle: 10, headAngle: 4, lUpperArm: 52, lLowerArm: -68, rUpperArm: 46, rLowerArm: -74, lUpperLeg: 132, lLowerLeg: 64, lFoot: -90, rUpperLeg: 224, rLowerLeg: -58, rFoot: -90, katanaAngle: -32 },
+        backFlipActive: { pelvisY: -94, pelvisAngle: -38, torsoAngle: -46, neckAngle: 20, headAngle: 10, lUpperArm: -46, lLowerArm: -54, rUpperArm: 48, rLowerArm: -48, lUpperLeg: 84, lLowerLeg: 12, lFoot: -38, rUpperLeg: 238, rLowerLeg: -72, rFoot: -56, katanaAngle: -52 },
+        lowSlashActive: { pelvisY: -52, pelvisAngle: 20, torsoAngle: 34, neckAngle: -18, headAngle: -10, lUpperArm: -34, lLowerArm: -82, rUpperArm: 78, rLowerArm: -6, lUpperLeg: 108, lLowerLeg: 84, lFoot: -96, rUpperLeg: 242, rLowerLeg: -44, rFoot: -90, katanaAngle: 12 },
       };
 
       const Moves = {
-        jab: { name: "jab", label: "Jab", windup: 0.08, active: 0.10, recovery: 0.14, damage: 0.06, hitstun: 0.24, blockstun: 0.14, knockback: 180, lungeVx: 140, hitstop: 0.065, shake: 4.5, joint: "lHand", hitboxRadius: 24, trailColor: "rgba(180, 248, 255, 0.72)", windupPose: Poses.jabWindup, activePose: Poses.jabActive, nextCombo: "cross", usesWeapon: true },
-        cross: { name: "cross", label: "Cross", windup: 0.10, active: 0.11, recovery: 0.16, damage: 0.08, hitstun: 0.28, blockstun: 0.16, knockback: 230, lungeVx: 185, hitstop: 0.075, shake: 6.0, joint: "rHand", hitboxRadius: 26, trailColor: "rgba(180, 248, 255, 0.78)", windupPose: Poses.crossWindup, activePose: Poses.crossActive, nextCombo: "uppercut", usesWeapon: true },
+        jab: { name: "jab", label: "Jab", windup: 0.08, active: 0.10, recovery: 0.14, damage: 0.06, hitstun: 0.20, blockstun: 0.14, knockback: 180, lungeVx: 140, hitstop: 0.065, shake: 4.5, joint: "lHand", hitboxRadius: 24, trailColor: "rgba(180, 248, 255, 0.72)", windupPose: Poses.jabWindup, activePose: Poses.jabActive, nextCombo: "cross", usesWeapon: true },
+        cross: { name: "cross", label: "Cross", windup: 0.10, active: 0.11, recovery: 0.16, damage: 0.08, hitstun: 0.24, blockstun: 0.16, knockback: 230, lungeVx: 185, hitstop: 0.075, shake: 6.0, joint: "rHand", hitboxRadius: 26, trailColor: "rgba(180, 248, 255, 0.78)", windupPose: Poses.crossWindup, activePose: Poses.crossActive, nextCombo: "uppercut", usesWeapon: true },
         uppercut: { name: "uppercut", label: "Spinning Backfist", windup: 0.12, active: 0.13, recovery: 0.21, damage: 0.11, hitstun: 0.36, blockstun: 0.19, knockback: 295, lungeVx: 220, hitstop: 0.095, shake: 9.0, joint: "rHand", hitboxRadius: 28, trailColor: "rgba(255, 238, 175, 0.85)", windupPose: Poses.uppercutWindup, activePose: Poses.uppercutActive, nextCombo: null, usesWeapon: true },
         kick: { name: "kick", label: "Roundhouse Kick", windup: 0.12, active: 0.13, recovery: 0.20, damage: 0.095, hitstun: 0.32, blockstun: 0.18, knockback: 310, lungeVx: 165, hitstop: 0.085, shake: 8.5, joint: "lFoot", hitboxRadius: 28, trailColor: "rgba(220, 248, 255, 0.78)", windupPose: Poses.kickWindup, activePose: Poses.kickActive },
         sweep: { name: "sweep", label: "Low Sweep", windup: 0.14, active: 0.15, recovery: 0.24, damage: 0.085, hitstun: 0.45, blockstun: 0.20, knockback: 210, lungeVx: 195, hitstop: 0.09, shake: 9.5, causesKnockdown: true, isLow: true, joint: "lFoot", hitboxRadius: 29, trailColor: "rgba(255, 224, 155, 0.8)", windupPose: Poses.sweepWindup, activePose: Poses.sweepActive },
@@ -940,11 +1076,12 @@
         airSlash: { name: "airSlash", label: "Crescent Air Slash", windup: 0.07, active: 0.22, recovery: 0.14, damage: 0.105, hitstun: 0.34, blockstun: 0.20, knockback: 300, lungeVx: 140, hitstop: 0.09, shake: 9.0, joint: "rHand", hitboxRadius: 30, usesWeapon: true, trailColor: "rgba(210, 248, 255, 0.94)", windupPose: Poses.airSlashWindup, activePose: Poses.airSlashActive },
         shuriken: { name: "shuriken", label: "Shuriken", windup: 0.09, active: 0.09, recovery: 0.14, damage: 0.065, hitstun: 0.22, blockstun: 0.14, knockback: 160, lungeVx: -30, hitstop: 0.055, shake: 4.0, spawnsProjectile: true, windupPose: Poses.shurikenWindup, activePose: Poses.shurikenActive },
         shadowSpecial: { name: "shadowSpecial", label: "Shadow Strike", windup: 0.18, active: 0.22, recovery: 0.24, damage: 0.22, hitstun: 0.46, blockstun: 0.25, knockback: 380, lungeVx: 560, hitstop: 0.125, shake: 14.0, joint: "rHand", hitboxRadius: 34, breaksBlock: true, isShadowSpecial: true, usesWeapon: true, trailColor: "rgba(70, 240, 255, 0.95)", windupPose: Poses.shadowDashWindup, activePose: Poses.shadowDashActive },
-        reaperHeavy: { name: "reaperHeavy", label: "Reaper Guillotine", windup: 0.22, active: 0.15, recovery: 0.26, damage: 0.14, hitstun: 0.40, blockstun: 0.22, knockback: 320, lungeVx: 210, hitstop: 0.11, shake: 12.0, joint: "rHand", hitboxRadius: 34, usesWeapon: true, isHeavyImpact: true, trailColor: "rgba(255, 52, 52, 0.94)", windupPose: Poses.reaperHeavyWindup, activePose: Poses.reaperHeavyActive },
+        reaperHeavy: { name: "reaperHeavy", label: "Reaper Guillotine", windup: 0.28, active: 0.15, recovery: 0.28, damage: 0.14, hitstun: 0.40, blockstun: 0.22, knockback: 320, lungeVx: 210, hitstop: 0.11, shake: 12.0, joint: "rHand", hitboxRadius: 34, usesWeapon: true, isHeavyImpact: true, hasGlintTell: true, trailColor: "rgba(255, 52, 52, 0.94)", windupPose: Poses.reaperHeavyWindup, activePose: Poses.reaperHeavyActive },
+        reaperLash: { name: "reaperLash", label: "Chain Lash", windup: 0.20, active: 0.16, recovery: 0.22, damage: 0.085, hitstun: 0.28, blockstun: 0.16, knockback: -140, lungeVx: 140, hitstop: 0.08, shake: 7.5, joint: "rHand", hitboxRadius: 44, usesWeapon: true, isChainLash: true, trailColor: "rgba(255, 195, 85, 0.92)", windupPose: Poses.reaperSlash1Windup, activePose: Poses.reaperSlash1Active },
         reaperSlash1: { name: "reaperSlash1", label: "Reaper Sweep", windup: 0.11, active: 0.13, recovery: 0.17, damage: 0.095, hitstun: 0.28, blockstun: 0.16, knockback: 220, lungeVx: 185, hitstop: 0.08, shake: 7.5, joint: "rHand", hitboxRadius: 34, usesWeapon: true, trailColor: "rgba(255, 58, 58, 0.92)", windupPose: Poses.reaperSlash1Windup, activePose: Poses.reaperSlash1Active, nextCombo: "reaperSlash2" },
         reaperSlash2: { name: "reaperSlash2", label: "Crimson Cleave", windup: 0.11, active: 0.13, recovery: 0.18, damage: 0.105, hitstun: 0.30, blockstun: 0.17, knockback: 245, lungeVx: 215, hitstop: 0.085, shake: 8.5, joint: "rHand", hitboxRadius: 35, usesWeapon: true, trailColor: "rgba(255, 195, 85, 0.94)", windupPose: Poses.reaperSlash2Windup, activePose: Poses.reaperSlash2Active, nextCombo: "reaperHeavy" },
-        weaponSlash1: { name: "weaponSlash1", label: "Blade Slash", windup: 0.10, active: 0.12, recovery: 0.16, damage: 0.085, hitstun: 0.26, blockstun: 0.15, knockback: 210, lungeVx: 180, hitstop: 0.075, shake: 6.5, joint: "rHand", hitboxRadius: 30, usesWeapon: true, windupPose: Poses.katanaWindup, activePose: Poses.katanaActive, nextCombo: "weaponSlash2" },
-        weaponSlash2: { name: "weaponSlash2", label: "Rising Cut", windup: 0.10, active: 0.12, recovery: 0.17, damage: 0.095, hitstun: 0.28, blockstun: 0.16, knockback: 235, lungeVx: 195, hitstop: 0.08, shake: 7.5, joint: "rHand", hitboxRadius: 30, usesWeapon: true, windupPose: Poses.katanaUpWindup, activePose: Poses.katanaUpActive, nextCombo: "weaponFinisher" },
+        weaponSlash1: { name: "weaponSlash1", label: "Blade Slash", windup: 0.10, active: 0.12, recovery: 0.16, damage: 0.085, hitstun: 0.22, blockstun: 0.15, knockback: 210, lungeVx: 180, hitstop: 0.075, shake: 6.5, joint: "rHand", hitboxRadius: 30, usesWeapon: true, windupPose: Poses.katanaWindup, activePose: Poses.katanaActive, nextCombo: "weaponSlash2" },
+        weaponSlash2: { name: "weaponSlash2", label: "Rising Cut", windup: 0.10, active: 0.12, recovery: 0.17, damage: 0.095, hitstun: 0.23, blockstun: 0.16, knockback: 235, lungeVx: 195, hitstop: 0.08, shake: 7.5, joint: "rHand", hitboxRadius: 30, usesWeapon: true, windupPose: Poses.katanaUpWindup, activePose: Poses.katanaUpActive, nextCombo: "weaponFinisher" },
         weaponFinisher: { name: "weaponFinisher", label: "Heavy Cleave", windup: 0.15, active: 0.14, recovery: 0.22, damage: 0.125, hitstun: 0.36, blockstun: 0.20, knockback: 310, lungeVx: 230, hitstop: 0.10, shake: 10.5, joint: "rHand", hitboxRadius: 32, usesWeapon: true, isHeavyImpact: true, windupPose: Poses.reaperHeavyWindup, activePose: Poses.reaperHeavyActive, nextCombo: null },
         spearThrust1: { name: "spearThrust1", label: "Quick Thrust", windup: 0.09, active: 0.12, recovery: 0.15, damage: 0.08, hitstun: 0.26, blockstun: 0.15, knockback: 230, lungeVx: 220, hitstop: 0.07, shake: 6.0, joint: "rHand", hitboxRadius: 26, usesWeapon: true, windupPose: Poses.spearThrustWindup, activePose: Poses.spearThrustActive, nextCombo: "spearThrust2" },
         spearThrust2: { name: "spearThrust2", label: "Piercing Lunge", windup: 0.10, active: 0.13, recovery: 0.17, damage: 0.095, hitstun: 0.30, blockstun: 0.17, knockback: 280, lungeVx: 270, hitstop: 0.085, shake: 7.5, joint: "rHand", hitboxRadius: 28, usesWeapon: true, windupPose: Poses.spearThrustWindup, activePose: Poses.spearThrustActive, nextCombo: "weaponFinisher" },
@@ -953,6 +1090,14 @@
         katanaUpSlash: { name: "katanaUpSlash", label: "Rising Slash", windup: 0.26, active: 0.13, recovery: 0.26, damage: 0.11, hitstun: 0.32, blockstun: 0.18, knockback: 260, lungeVx: 165, hitstop: 0.09, shake: 9.0, joint: "katana", hitboxRadius: 29, trailColor: "rgba(255, 115, 75, 0.85)", windupPose: Poses.katanaUpWindup, activePose: Poses.katanaUpActive },
         katanaLunge: { name: "katanaLunge", label: "Lunge Slash", windup: 0.34, active: 0.15, recovery: 0.32, damage: 0.135, hitstun: 0.36, blockstun: 0.22, knockback: 340, lungeVx: 390, hitstop: 0.10, shake: 11.0, joint: "katana", hitboxRadius: 31, trailColor: "rgba(255, 55, 55, 0.9)", windupPose: Poses.katanaWindup, activePose: Poses.katanaActive },
         shadowKick: { name: "shadowKick", label: "Push Kick", windup: 0.18, active: 0.12, recovery: 0.22, damage: 0.08, hitstun: 0.28, blockstun: 0.17, knockback: 350, lungeVx: 120, hitstop: 0.08, shake: 8.0, joint: "lFoot", hitboxRadius: 28, trailColor: "rgba(255, 120, 90, 0.8)", windupPose: Poses.kickWindup, activePose: Poses.kickActive },
+        lungeElbow: { name: "lungeElbow", label: "Lunging Elbow", windup: 0.09, active: 0.12, recovery: 0.16, damage: 0.085, hitstun: 0.25, blockstun: 0.16, knockback: 240, lungeVx: 320, hitstop: 0.075, shake: 7.0, joint: "rHand", hitboxRadius: 27, usesWeapon: true, trailColor: "rgba(130, 240, 255, 0.82)", windupPose: Poses.crossWindup, activePose: Poses.lungeElbowActive, nextCombo: "cross" },
+        lowHook: { name: "lowHook", label: "Low Uppercut", windup: 0.09, active: 0.12, recovery: 0.17, damage: 0.09, hitstun: 0.28, blockstun: 0.17, knockback: 210, lungeVx: 150, hitstop: 0.08, shake: 7.5, joint: "rHand", hitboxRadius: 26, usesWeapon: true, trailColor: "rgba(255, 224, 155, 0.84)", windupPose: Poses.lowHookWindup, activePose: Poses.lowHookActive, nextCombo: "uppercut" },
+        backfist: { name: "backfist", label: "Spinning Backfist", windup: 0.11, active: 0.12, recovery: 0.17, damage: 0.095, hitstun: 0.28, blockstun: 0.17, knockback: 260, lungeVx: -90, hitstop: 0.085, shake: 8.0, joint: "rHand", hitboxRadius: 28, usesWeapon: true, trailColor: "rgba(255, 238, 175, 0.88)", windupPose: Poses.uppercutWindup, activePose: Poses.uppercutActive, nextCombo: "cross" },
+        roundhouse: { name: "roundhouse", label: "Stepping Roundhouse", windup: 0.11, active: 0.14, recovery: 0.19, damage: 0.105, hitstun: 0.32, blockstun: 0.18, knockback: 325, lungeVx: 275, hitstop: 0.09, shake: 9.0, joint: "lFoot", hitboxRadius: 29, trailColor: "rgba(210, 248, 255, 0.86)", windupPose: Poses.kickWindup, activePose: Poses.kickActive },
+        backFlipKick: { name: "backFlipKick", label: "Back-Flip Kick", windup: 0.10, active: 0.18, recovery: 0.18, damage: 0.10, hitstun: 0.32, blockstun: 0.18, knockback: 290, lungeVx: -210, airLiftVy: -360, hitstop: 0.09, shake: 8.5, joint: "lFoot", hitboxRadius: 30, trailColor: "rgba(145, 245, 255, 0.88)", windupPose: Poses.backFlipWindup, activePose: Poses.backFlipActive },
+        weaponLunge: { name: "weaponLunge", label: "Super Lunge Slash", windup: 0.14, active: 0.14, recovery: 0.20, damage: 0.115, hitstun: 0.30, blockstun: 0.18, knockback: 300, lungeVx: 360, hitstop: 0.095, shake: 9.5, joint: "rHand", hitboxRadius: 32, usesWeapon: true, trailColor: "rgba(255, 224, 155, 0.92)", windupPose: Poses.katanaWindup, activePose: Poses.katanaActive, nextCombo: "weaponSlash2" },
+        spinSlash: { name: "spinSlash", label: "Spinning Slash", windup: 0.12, active: 0.14, recovery: 0.19, damage: 0.105, hitstun: 0.28, blockstun: 0.17, knockback: 265, lungeVx: -115, hitstop: 0.085, shake: 8.5, joint: "rHand", hitboxRadius: 33, usesWeapon: true, trailColor: "rgba(200, 248, 255, 0.9)", windupPose: Poses.uppercutWindup, activePose: Poses.katanaActive, nextCombo: "weaponFinisher" },
+        lowSlash: { name: "lowSlash", label: "Low Sweeping Slash", windup: 0.11, active: 0.14, recovery: 0.19, damage: 0.095, hitstun: 0.28, blockstun: 0.17, knockback: 220, lungeVx: 185, isLow: true, hitstop: 0.08, shake: 8.0, joint: "rHand", hitboxRadius: 31, usesWeapon: true, trailColor: "rgba(255, 210, 120, 0.88)", windupPose: Poses.lowHookWindup, activePose: Poses.lowSlashActive },
       };
 
       // SkeletonRig, Projectiles, Particles
@@ -1001,17 +1146,24 @@
         }
         computeJoints(worldX, worldY, facing, scale = 1.0, groundLock = false) {
           const p = this.animatedPose || this.currentPose, deg = MathUtil.degToRad, s = scale;
-          const pelvis = { x: worldX, y: worldY + p.pelvisY * s }, torsoDir = deg(-90 + p.torsoAngle * facing);
+          const rollRad = deg((this.rollSpinDeg || 0) * facing);
+          const pelvis = { x: worldX, y: worldY + p.pelvisY * s }, torsoDir = deg(-90 + p.torsoAngle * facing) + rollRad;
           const shoulder = { x: pelvis.x + Math.cos(torsoDir) * this.len.torso * s, y: pelvis.y + Math.sin(torsoDir) * this.len.torso * s };
           const neckDir = torsoDir + deg(p.neckAngle * facing), neckEnd = { x: shoulder.x + Math.cos(neckDir) * this.len.neck * s, y: shoulder.y + Math.sin(neckDir) * this.len.neck * s };
           const headDir = neckDir + deg(p.headAngle * facing), headCenter = { x: neckEnd.x + Math.cos(headDir) * (this.len.head * 0.52 * s), y: neckEnd.y + Math.sin(headDir) * (this.len.head * 0.52 * s) };
-          const solveArm = (u, l) => { const d1 = Math.PI / 2 - deg(u) * facing, e = { x: shoulder.x + Math.cos(d1) * this.len.upperArm * s, y: shoulder.y + Math.sin(d1) * this.len.upperArm * s }, d2 = d1 + deg(l) * facing, h = { x: e.x + Math.cos(d2) * this.len.lowerArm * s, y: e.y + Math.sin(d2) * this.len.lowerArm * s }; return { elbow: e, hand: h, dir1: d1, dir2: d2 }; };
-          const solveLeg = (u, l, f) => { const ld1 = Math.PI / 2 + (deg(u) - Math.PI) * facing, k = { x: pelvis.x + Math.cos(ld1) * this.len.upperLeg * s, y: pelvis.y + Math.sin(ld1) * this.len.upperLeg * s }, ld2 = ld1 + deg(l) * facing, a = { x: k.x + Math.cos(ld2) * this.len.lowerLeg * s, y: k.y + Math.sin(ld2) * this.len.lowerLeg * s }, fd = ld2 + deg(f) * facing, t = { x: a.x + Math.cos(fd) * this.len.foot * s, y: a.y + Math.sin(fd) * this.len.foot * s }; return { knee: k, ankle: a, toe: t, legDir1: ld1, legDir2: ld2 }; };
+          const solveArm = (u, l) => { const d1 = Math.PI / 2 - deg(u) * facing + rollRad, e = { x: shoulder.x + Math.cos(d1) * this.len.upperArm * s, y: shoulder.y + Math.sin(d1) * this.len.upperArm * s }, d2 = d1 + deg(l) * facing, h = { x: e.x + Math.cos(d2) * this.len.lowerArm * s, y: e.y + Math.sin(d2) * this.len.lowerArm * s }; return { elbow: e, hand: h, dir1: d1, dir2: d2 }; };
+          const solveLeg = (u, l, f) => { const ld1 = Math.PI / 2 + (deg(u) - Math.PI) * facing + rollRad, k = { x: pelvis.x + Math.cos(ld1) * this.len.upperLeg * s, y: pelvis.y + Math.sin(ld1) * this.len.upperLeg * s }, ld2 = ld1 + deg(l) * facing, a = { x: k.x + Math.cos(ld2) * this.len.lowerLeg * s, y: k.y + Math.sin(ld2) * this.len.lowerLeg * s }, fd = ld2 + deg(f) * facing, t = { x: a.x + Math.cos(fd) * this.len.foot * s, y: a.y + Math.sin(fd) * this.len.foot * s }; return { knee: k, ankle: a, toe: t, legDir1: ld1, legDir2: ld2 }; };
           const lArm = solveArm(p.lUpperArm, p.lLowerArm), rArm = solveArm(p.rUpperArm, p.rLowerArm);
           const lLeg = solveLeg(p.lUpperLeg, p.lLowerLeg, p.lFoot), rLeg = solveLeg(p.rUpperLeg, p.rLowerLeg, p.rFoot);
 
-          // Foot-to-floor grounding: keep lowest foot planted cleanly at worldY
-          if (groundLock) {
+          // Foot-to-floor grounding (or body-contact grounding during combat roll)
+          if (groundLock === "roll") {
+            const lowestY = Math.max(pelvis.y + 13 * s, shoulder.y + 14 * s, headCenter.y + 12 * s, lLeg.knee.y + 10 * s, rLeg.knee.y + 10 * s, lLeg.toe.y, rLeg.toe.y, lArm.hand.y + 4 * s, rArm.hand.y + 4 * s);
+            const dy = worldY - lowestY;
+            if (Math.abs(dy) > 0.01) {
+              for (const pt of [pelvis, shoulder, neckEnd, headCenter, lArm.elbow, lArm.hand, rArm.elbow, rArm.hand, lLeg.knee, lLeg.ankle, lLeg.toe, rLeg.knee, rLeg.ankle, rLeg.toe]) pt.y += dy;
+            }
+          } else if (groundLock) {
             const lowestY = Math.max(lLeg.toe.y, lLeg.ankle.y + 4 * s, rLeg.toe.y, rLeg.ankle.y + 4 * s);
             const dy = worldY - lowestY;
             if (Math.abs(dy) > 0.01) {
@@ -1023,7 +1175,7 @@
           const reach = (wCfg.reachPx || 0) * s;
           // Blend wrist angle from forearm direction so weapons stay firmly gripped in hand
           const forearmLocalDeg = Math.round(((facing === 1 ? rArm.dir2 : Math.PI - rArm.dir2) * 180) / Math.PI);
-          const gripAngleDeg = p.katanaAngle !== undefined ? p.katanaAngle + (forearmLocalDeg - 10) * 0.25 : forearmLocalDeg - 28;
+          const gripAngleDeg = (p.katanaAngle !== undefined ? p.katanaAngle + (forearmLocalDeg - 10) * 0.25 : forearmLocalDeg - 28) + (this.rollSpinDeg || 0);
           let weaponTip = null, lWeaponTip = null;
           if (this.weaponId !== "unarmed" && reach > 0) {
             const kr = deg(gripAngleDeg);
@@ -1147,7 +1299,18 @@
           if (drawChains) {
             this.drawChainRibbon(ctx, this.sashChain, 5.4, 1.8);
             this.drawChainRibbon(ctx, this.sashChain2, 4.4, 1.5);
-            if (this.headStyle === "hood") this.drawChainRibbon(ctx, this.headbandChain, 3.6, 1.2);
+            if (this.cyberScarf) {
+              ctx.save(); ctx.strokeStyle = "#5c0d12"; ctx.lineWidth = 5.5; ctx.lineCap = "round";
+              for (const chain of [this.headbandChain, this.headbandChain2]) {
+                if (chain.length < 2) continue;
+                ctx.beginPath(); ctx.moveTo(chain[0].x, chain[0].y);
+                for (let i = 1; i < chain.length; i++) ctx.lineTo(chain[i].x, chain[i].y);
+                ctx.stroke();
+                ctx.strokeStyle = "#b82228"; ctx.lineWidth = 1.4; ctx.stroke();
+                ctx.strokeStyle = "#5c0d12"; ctx.lineWidth = 5.5;
+              }
+              ctx.restore();
+            } else if (this.headStyle === "hood") this.drawChainRibbon(ctx, this.headbandChain, 3.6, 1.2);
             else if (this.headStyle !== "topknot" && this.headStyle !== "horned") {
               this.drawChainRibbon(ctx, this.headbandChain, 4.0, 1.4);
               this.drawChainRibbon(ctx, this.headbandChain2, 3.4, 1.1);
@@ -1180,11 +1343,26 @@
           this.drawTaperedLimb(ctx, j.rArm.elbow.x, j.rArm.elbow.y, j.rArm.hand.x, j.rArm.hand.y, 7.8 * s, 4.9 * s, 1.24);
           ctx.beginPath(); ctx.arc(j.rArm.hand.x, j.rArm.hand.y, 6.2 * s, 0, Math.PI * 2); ctx.fill();
 
+          if (this.cyberLimbs) {
+            ctx.save(); ctx.strokeStyle = "rgba(215, 195, 185, 0.55)"; ctx.lineWidth = 1.8 * s;
+            for (const pt of [j.lArm.elbow, j.rArm.elbow, j.lLeg.knee, j.rLeg.knee]) {
+              ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.2 * s, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.strokeStyle = "rgba(255, 65, 55, 0.7)"; ctx.lineWidth = 1.4 * s;
+            ctx.beginPath(); ctx.moveTo(j.rArm.elbow.x, j.rArm.elbow.y); ctx.lineTo(j.rArm.hand.x, j.rArm.hand.y); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(j.lLeg.knee.x, j.lLeg.knee.y); ctx.lineTo(j.lLeg.ankle.x, j.lLeg.ankle.y); ctx.stroke();
+            ctx.restore();
+          }
           if (drawRim) {
-            const rimColor = this.isSamurai ? "rgba(255, 95, 95, 0.34)" : "rgba(135, 238, 255, 0.36)";
-            ctx.save(); ctx.strokeStyle = rimColor; ctx.lineWidth = 1.6 * s; ctx.lineCap = "round";
+            const pulse = this.enraged ? (0.65 + 0.35 * Math.sin(performance.now() * 0.012)) : 1.0;
+            const rimColor = this.enraged ? `rgba(255, 52, 52, ${0.78 * pulse})` : (this.isSamurai ? "rgba(255, 95, 95, 0.34)" : "rgba(135, 238, 255, 0.36)");
+            ctx.save(); ctx.strokeStyle = rimColor; ctx.lineWidth = (this.enraged ? 2.6 : 1.6) * s; ctx.lineCap = "round";
+            if (this.enraged) { ctx.shadowColor = "#ff2424"; ctx.shadowBlur = 12 * pulse; }
             const rDir = j.pelvis.x < Config.WIDTH * 0.5 ? 1 : -1;
             ctx.beginPath(); ctx.moveTo(j.shoulder.x + rDir * 14 * s, j.shoulder.y - 4 * s); ctx.lineTo(j.pelvis.x + rDir * 12 * s, j.pelvis.y); ctx.stroke();
+            if (this.enraged) {
+              ctx.beginPath(); ctx.moveTo(j.shoulder.x - rDir * 14 * s, j.shoulder.y - 4 * s); ctx.lineTo(j.pelvis.x - rDir * 12 * s, j.pelvis.y); ctx.stroke();
+            }
             ctx.beginPath(); ctx.arc(j.headCenter.x, j.headCenter.y, 12.2 * s, rDir > 0 ? -0.9 : Math.PI - 0.9, rDir > 0 ? 0.6 : Math.PI + 0.6); ctx.stroke();
             ctx.restore();
           }
@@ -1208,7 +1386,30 @@
             ctx.beginPath(); ctx.moveTo(j.shoulder.x - facing * 14 * s, j.shoulder.y - 10 * s); ctx.lineTo(j.shoulder.x + facing * 16 * s, j.shoulder.y - 14 * s);
             ctx.lineTo(j.shoulder.x + facing * 20 * s, j.shoulder.y + 4 * s); ctx.lineTo(j.shoulder.x - facing * 10 * s, j.shoulder.y + 6 * s); ctx.closePath(); ctx.fill();
           }
-          if (this.headStyle === "topknot") {
+          if (this.spikyArmor) {
+            // Jagged spiked shoulder pauldrons & forearm bracer spikes
+            ctx.beginPath();
+            ctx.moveTo(j.shoulder.x - facing * 14 * s, j.shoulder.y - 10 * s);
+            ctx.lineTo(j.shoulder.x - facing * 22 * s, j.shoulder.y - 26 * s);
+            ctx.lineTo(j.shoulder.x - facing * 4 * s, j.shoulder.y - 14 * s);
+            ctx.lineTo(j.shoulder.x + facing * 12 * s, j.shoulder.y - 25 * s);
+            ctx.lineTo(j.shoulder.x + facing * 18 * s, j.shoulder.y - 8 * s);
+            ctx.closePath(); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(j.rArm.elbow.x, j.rArm.elbow.y);
+            ctx.lineTo(j.rArm.elbow.x - facing * 12 * s, j.rArm.elbow.y - 12 * s);
+            ctx.lineTo((j.rArm.elbow.x + j.rArm.hand.x) * 0.5, (j.rArm.elbow.y + j.rArm.hand.y) * 0.5);
+            ctx.closePath(); ctx.fill();
+          }
+          if (this.headStyle === "spiky") {
+            const hx = j.headCenter.x, hy = j.headCenter.y;
+            ctx.beginPath();
+            ctx.moveTo(hx - 12 * s, hy - 8 * s);
+            ctx.lineTo(hx - 18 * s, hy - 22 * s); ctx.lineTo(hx - 5 * s, hy - 14 * s);
+            ctx.lineTo(hx, hy - 27 * s); ctx.lineTo(hx + 6 * s, hy - 14 * s);
+            ctx.lineTo(hx + 16 * s, hy - 21 * s); ctx.lineTo(hx + 11 * s, hy - 8 * s);
+            ctx.closePath(); ctx.fill();
+          } else if (this.headStyle === "topknot") {
             const bx = j.headCenter.x - facing * 8 * s, by = j.headCenter.y - 14 * s;
             ctx.beginPath(); ctx.ellipse(bx, by, 6.5 * s, 5.2 * s, -0.3 * facing, 0, Math.PI * 2); ctx.fill();
             ctx.beginPath(); ctx.moveTo(bx - facing * 3 * s, by); ctx.lineTo(bx - facing * 13 * s, by - 4 * s); ctx.lineTo(bx - facing * 11 * s, by + 4 * s); ctx.closePath(); ctx.fill();
@@ -1248,6 +1449,16 @@
             ctx.fillStyle = ec; ctx.shadowColor = ec; ctx.shadowBlur = 12 * eyeFlare;
             ctx.beginPath(); ctx.ellipse(j.headCenter.x + facing * 6 * s, j.headCenter.y - 3 * s, 4.0 * s, 1.8 * s, -0.2 * facing, 0, Math.PI * 2); ctx.fill();
           }
+          if (this.glintTell > 0 && j.weaponTip) {
+            const gx = j.weaponTip.x, gy = j.weaponTip.y, gr = 12 * this.glintTell;
+            ctx.fillStyle = "#ffffff"; ctx.shadowColor = "#ff3b3b"; ctx.shadowBlur = 16;
+            ctx.beginPath();
+            ctx.moveTo(gx, gy - gr * 1.6); ctx.lineTo(gx + gr * 0.35, gy - gr * 0.35);
+            ctx.lineTo(gx + gr * 1.6, gy); ctx.lineTo(gx + gr * 0.35, gy + gr * 0.35);
+            ctx.lineTo(gx, gy + gr * 1.6); ctx.lineTo(gx - gr * 0.35, gy + gr * 0.35);
+            ctx.lineTo(gx - gr * 1.6, gy); ctx.lineTo(gx - gr * 0.35, gy - gr * 0.35);
+            ctx.closePath(); ctx.fill();
+          }
           ctx.restore();
         }
         drawWeapon(ctx, j, facing, tg, s = 1.0, gg = false) {
@@ -1262,6 +1473,7 @@
             return;
           }
           if (id === "blood_reaper") { this.drawBloodReaper(ctx, j, facing, tg, s, gg); return; }
+          if (id === "rifle") { this.drawRifle(ctx, j, facing, s); return; }
 
           const edge = gg && !this.isSamurai ? "rgba(255, 225, 115, 0.92)" : (this.isSamurai ? "rgba(255, 120, 100, 0.75)" : ((WEAPON_CATALOG[id] && WEAPON_CATALOG[id].glowColor) || "rgba(120, 238, 255, 0.7)"));
           ctx.save(); ctx.translate(j.rArm.hand.x, j.rArm.hand.y); ctx.scale(facing, 1); ctx.rotate(MathUtil.degToRad(j.katanaAngle)); ctx.scale(s, s);
@@ -1341,16 +1553,36 @@
           ctx.closePath(); ctx.fill();
 
           // Molten blood-red energy edge
-          ctx.strokeStyle = tg > 0 ? "#ff6868" : "#ff2424"; ctx.lineWidth = 2.0;
-          ctx.shadowColor = "#ff2222"; ctx.shadowBlur = 8;
+          const enr = !!this.enraged;
+          ctx.strokeStyle = enr ? "#ff7b7b" : (tg > 0 ? "#ff6868" : "#ff2424"); ctx.lineWidth = enr ? 2.9 : 2.0;
+          ctx.shadowColor = "#ff2222"; ctx.shadowBlur = enr ? 16 : 8;
           ctx.beginPath(); ctx.moveTo(70, 4); ctx.quadraticCurveTo(96, 26, 118, 52); ctx.stroke();
           ctx.shadowBlur = 0;
 
           // Glowing crimson rivet gems along the spine
-          ctx.fillStyle = "#ff2e2e";
+          ctx.fillStyle = enr ? "#ff7474" : "#ff2e2e";
+          if (enr) { ctx.shadowColor = "#ff2e2e"; ctx.shadowBlur = 7; }
           for (let i = 0; i < 6; i++) {
             const t = i / 5, gx = MathUtil.lerp(76, 108, t), gy = MathUtil.lerp(-8, 34, t * t * 0.7 + t * 0.3);
-            ctx.beginPath(); ctx.arc(gx, gy, 1.8, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(gx, gy, enr ? 2.2 : 1.8, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.shadowBlur = 0;
+          ctx.restore();
+        }
+        drawRifle(ctx, j, facing, s = 1.0) {
+          ctx.save(); ctx.translate(j.rArm.hand.x, j.rArm.hand.y); ctx.scale(facing, 1); ctx.rotate(MathUtil.degToRad(j.katanaAngle || 0)); ctx.scale(s, s);
+          // Dark-metal marksman stock, receiver, scope, and long barrel
+          ctx.fillStyle = "#110d0e"; ctx.strokeStyle = "rgba(210, 175, 155, 0.55)"; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(-36, 4); ctx.lineTo(-10, -2); ctx.lineTo(24, -2); ctx.lineTo(24, 5); ctx.lineTo(-34, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Barrel & muzzle
+          ctx.fillStyle = "#0a090b"; ctx.fillRect(24, -3.5, 62, 4.5); ctx.strokeRect(24, -3.5, 62, 4.5);
+          // Scope
+          ctx.fillRect(0, -11, 24, 5); ctx.strokeRect(0, -11, 24, 5);
+          ctx.fillStyle = "#ff3838"; ctx.beginPath(); ctx.arc(24, -8.5, 1.8, 0, Math.PI * 2); ctx.fill();
+          if (this.rifleLaser > 0) {
+            ctx.strokeStyle = `rgba(255, 48, 48, ${0.55 + 0.35 * Math.sin(performance.now() * 0.03)})`;
+            ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(86, -1.5); ctx.lineTo(920, -1.5); ctx.stroke();
+            ctx.fillStyle = "#ffe58a"; ctx.beginPath(); ctx.arc(24, -8.5, 4.5, 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
         }
@@ -1371,6 +1603,264 @@
           ctx.lineWidth = gg && !this.isSamurai ? 1.8 : 1.1; ctx.beginPath(); ctx.moveTo(4, -1.8); ctx.lineTo(35, 0); ctx.stroke(); ctx.restore();
         }
       }
+
+      const RicochetBulletSystem = {
+        bullets: [],
+        clear() { this.bullets = []; },
+        spawn(owner, x, y, vx, vy) {
+          this.bullets.push({
+            owner, x, y, prevX: x, prevY: y, vx, vy,
+            life: 10.0 + Math.random() * 5.0, bounces: 0, trail: [], beepTimer: 0,
+          });
+        },
+        explode(b, player, enemy) {
+          Particles.allocRing(b.x, b.y, 130, "rgba(255, 110, 35, 0.96)");
+          Particles.spawnHitImpact(b.x, b.y, b.vx >= 0 ? 1 : -1, false, true);
+          SoundFX.playExplosion();
+          CombatSystem.triggerJuice(0.09, 12, 1);
+          for (const t of [player, enemy]) {
+            if (!t || t.isInvulnerable()) continue;
+            if (Math.hypot(t.x - b.x, (t.y - 70) - b.y) < 105) {
+              const hitDir = t.x >= b.x ? 1 : -1;
+              const res = t.takeHit({ damage: 0.14, hitstun: 0.34, blockstun: 0.18, knockback: 280, causesKnockdown: false, isLow: false, breaksBlock: true, isHeavy: true, hitDir });
+              if (res.lethal) RoundManager.triggerKO(t === player ? "SHADOW" : "YOU");
+            }
+          }
+        },
+        update(dt, player, enemy) {
+          const left = Config.ARENA_LEFT - 25, right = Config.ARENA_RIGHT + 25, top = 75, bottom = Config.GROUND_Y - 6;
+          for (let i = this.bullets.length - 1; i >= 0; i--) {
+            const b = this.bullets[i];
+            b.prevX = b.x; b.prevY = b.y;
+            b.x += b.vx * dt; b.y += b.vy * dt;
+            b.life -= dt;
+            b.trail.push({ x: b.x, y: b.y, life: 1.0 }); if (b.trail.length > 14) b.trail.shift();
+            for (const tr of b.trail) tr.life -= dt * 5.5;
+
+            if (b.life <= 1.5 && b.life > 0) {
+              b.beepTimer -= dt;
+              if (b.beepTimer <= 0) { b.beepTimer = 0.22; SoundFX.playBeep(); }
+            }
+
+            // Wall / ceiling / floor ricochet with +/-12 deg variation
+            let bounced = false;
+            if (b.x < left) { b.x = left; b.vx = Math.abs(b.vx); bounced = true; }
+            else if (b.x > right) { b.x = right; b.vx = -Math.abs(b.vx); bounced = true; }
+            if (b.y < top) { b.y = top; b.vy = Math.abs(b.vy); bounced = true; }
+            else if (b.y > bottom) { b.y = bottom; b.vy = -Math.abs(b.vy); bounced = true; }
+            if (bounced) {
+              b.bounces++;
+              const spd = Math.hypot(b.vx, b.vy);
+              const ang = Math.atan2(b.vy, b.vx) + (Math.random() - 0.5) * 0.42;
+              b.vx = Math.cos(ang) * spd; b.vy = Math.sin(ang) * spd;
+              if (Math.abs(b.vy) < 120) b.vy = (b.vy >= 0 ? 1 : -1) * 165;
+              Particles.allocRing(b.x, b.y, 64, "rgba(255, 195, 65, 0.95)");
+              Particles.spawnHitImpact(b.x, b.y, b.vx >= 0 ? 1 : -1, false, false);
+              SoundFX.playDeflect();
+            }
+
+            // Swept collision against fighters (two-way hazard after 1st bounce or if deflected)
+            let consumed = false;
+            for (const target of [player, enemy]) {
+              if (!target) continue;
+              if (target.hasRollIFrames() && !b.dodged && CombatSystem.distPointToSegSq(target.x, target.y - 45, b.prevX, b.prevY, b.x, b.y) <= 36 * 36) {
+                b.dodged = true;
+                Callouts.spawn(target.x, target.y - 125, "DODGED!", Config.CYAN_GLOW, 17);
+                continue;
+              }
+              if (target.isInvulnerable()) continue;
+              if (b.bounces === 0 && target === b.owner) continue;
+              if (target.state === "attack" && target.movePhase === "active") {
+                const hb = target.getActiveHitbox();
+                if (hb && CombatSystem.distPointToSegSq(hb.x, hb.y, b.prevX, b.prevY, b.x, b.y) <= (hb.r + 18) * (hb.r + 18)) {
+                  b.owner = target; b.bounces++;
+                  b.vx = (target.facing || 1) * 960; b.vy = (Math.random() - 0.5) * 260;
+                  Particles.allocRing(b.x, b.y, 72, "rgba(130, 240, 255, 0.95)");
+                  Callouts.spawn(b.x, b.y - 26, "DEFLECTED!", "#8cf4ff", 17);
+                  SoundFX.playDeflect();
+                  continue;
+                }
+              }
+              const box = target.getHurtbox();
+              const cx = MathUtil.clamp(b.x, box.left, box.right), cy = MathUtil.clamp(b.y, box.top, box.bottom);
+              if (CombatSystem.distPointToSegSq(cx, cy, b.prevX, b.prevY, b.x, b.y) <= 14 * 14) {
+                const hitDir = b.vx >= 0 ? 1 : -1;
+                const res = target.takeHit({ damage: 0.12, hitstun: 0.30, blockstun: 0.16, knockback: 230, causesKnockdown: false, isLow: false, breaksBlock: false, isHeavy: true, hitDir });
+                if (res.blocked) {
+                  b.owner = target; b.bounces++; b.vx = -b.vx; b.vy = -180 + Math.random() * 140;
+                  SoundFX.playDeflect(); Particles.spawnHitImpact(b.x, b.y, -hitDir, true, false);
+                  Callouts.spawn(b.x, b.y - 24, res.parried ? "PARRIED!" : "BLOCKED", "#8cf4ff", 16);
+                } else if (res.hit) {
+                  this.explode(b, player, enemy);
+                  if (res.lethal) RoundManager.triggerKO(target === player ? "SHADOW" : "YOU");
+                  consumed = true;
+                }
+                break;
+              }
+            }
+            if (consumed) { this.bullets.splice(i, 1); continue; }
+            if (b.life <= 0) { this.explode(b, player, enemy); this.bullets.splice(i, 1); }
+          }
+        },
+        draw(ctx) {
+          if (this.bullets.length === 0) return;
+          ctx.save();
+          for (const b of this.bullets) {
+            if (b.trail.length >= 2) {
+              ctx.lineCap = "round";
+              for (let i = 1; i < b.trail.length; i++) {
+                const a = b.trail[i - 1], c = b.trail[i];
+                ctx.strokeStyle = `rgba(255, 168, 45, ${Math.max(0, c.life * 0.72)})`;
+                ctx.lineWidth = (i / b.trail.length) * 6;
+                ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke();
+              }
+            }
+            const warnPulse = b.life <= 1.5 ? (0.5 + 0.5 * Math.sin(b.life * 28)) : 0;
+            const ang = Math.atan2(b.vy, b.vx);
+            ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(ang);
+            ctx.shadowColor = warnPulse > 0.5 ? "#ff3838" : "#ffb84d"; ctx.shadowBlur = 14;
+            ctx.fillStyle = warnPulse > 0.5 ? "#ff5a4a" : "#ffe48a";
+            ctx.beginPath(); ctx.ellipse(0, 0, 9, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+        },
+      };
+
+      const SpikeHazardSystem = {
+        spikes: [],
+        clear() { this.spikes = []; },
+        spawnCluster(owner, x, width = 104, isWave = false, waveDir = 0, waveSteps = 0) {
+          const cx = MathUtil.clamp(x, Config.ARENA_LEFT + 20, Config.ARENA_RIGHT - 20);
+          this.spikes.push({
+            owner, x: cx, width, count: Math.max(4, Math.round(width / 16)),
+            stage: "warning", timer: 0.45, height: 0, maxHeight: 54,
+            hit: false, isWave, waveDir, waveSteps, waveSpawned: false,
+          });
+          SoundFX.playSpikeHum();
+        },
+        update(dt, player, enemy) {
+          for (let i = this.spikes.length - 1; i >= 0; i--) {
+            const s = this.spikes[i];
+            s.timer -= dt;
+            if (s.stage === "warning") {
+              if (Math.random() < 0.45) {
+                Particles.allocSpark(s.x + (Math.random() - 0.5) * s.width, Config.GROUND_Y - 2, (Math.random() - 0.5) * 30, -35 - Math.random() * 55, 2.0, 0.45, 2.2, "#ffcf5c", false, true);
+              }
+              if (s.timer <= 0) {
+                s.stage = "erupt"; s.timer = 0.25;
+                SoundFX.playWhoosh("spear");
+                Particles.spawnDust(s.x, Config.GROUND_Y, 6);
+                if (s.isWave && s.waveSteps > 0 && !s.waveSpawned) {
+                  s.waveSpawned = true;
+                  this.spawnCluster(s.owner, s.x + s.waveDir * 86, 84, true, s.waveDir, s.waveSteps - 1);
+                }
+              }
+            } else if (s.stage === "erupt") {
+              const t = 1 - MathUtil.clamp(s.timer / 0.25, 0, 1);
+              s.height = s.maxHeight * MathUtil.easeOutCubic(t);
+              if (s.timer <= 0) { s.stage = "active"; s.timer = 0.32; s.height = s.maxHeight; }
+            } else if (s.stage === "active") {
+              s.height = s.maxHeight;
+              if (s.timer <= 0) { s.stage = "retract"; s.timer = 0.35; }
+            } else if (s.stage === "retract") {
+              const t = MathUtil.clamp(s.timer / 0.35, 0, 1);
+              s.height = s.maxHeight * t;
+              if (s.timer <= 0) { this.spikes.splice(i, 1); continue; }
+            }
+
+            // Active Hitbox matching visual spike height
+            if (s.height > 18 && !s.hit) {
+              const target = s.owner === enemy ? player : enemy;
+              if (target.hasRollIFrames() && !s.dodged && target.y > Config.GROUND_Y - s.height + 6 && Math.abs(target.x - s.x) < s.width * 0.5 + 14) {
+                s.dodged = true;
+                Callouts.spawn(target.x, target.y - 125, "DODGED!", Config.CYAN_GLOW, 17);
+              } else if (!target.isInvulnerable() && target.y > Config.GROUND_Y - s.height + 6 && Math.abs(target.x - s.x) < s.width * 0.5 + 14) {
+                s.hit = true;
+                const hitDir = target.x >= s.x ? 1 : -1;
+                const res = target.takeHit({ damage: 0.13, hitstun: 0.32, blockstun: 0.18, knockback: 180, causesKnockdown: false, isLow: true, breaksBlock: true, isHeavy: true, hitDir });
+                if (res.hit) {
+                  if (!res.lethal) { target.vy = -290; target.grounded = false; }
+                  SoundFX.playHit({ isBlade: true, heavy: true, blocked: false });
+                  Particles.spawnHitImpact(target.x, Config.GROUND_Y - s.height * 0.65, hitDir, false, true);
+                  Callouts.spawn(target.x, Config.GROUND_Y - s.height - 28, "IMPALED!", "#ffb84d", 19);
+                  CombatSystem.triggerJuice(0.08, 9, hitDir);
+                  if (res.lethal) RoundManager.triggerKO(s.owner === player ? "YOU" : "SHADOW");
+                }
+              }
+            }
+          }
+        },
+        draw(ctx) {
+          if (this.spikes.length === 0) return;
+          ctx.save();
+          for (const s of this.spikes) {
+            const left = s.x - s.width * 0.5, right = s.x + s.width * 0.5;
+            if (s.stage === "warning") {
+              const pulse = 0.55 + 0.45 * Math.sin((0.45 - s.timer) * 28);
+              ctx.strokeStyle = `rgba(255, 200, 75, ${0.85 * pulse})`; ctx.lineWidth = 3.2;
+              ctx.shadowColor = "#ffb84d"; ctx.shadowBlur = 12;
+              ctx.beginPath(); ctx.moveTo(left, Config.GROUND_Y + 2); ctx.lineTo(right, Config.GROUND_Y + 2); ctx.stroke();
+              ctx.shadowBlur = 0;
+            }
+            if (s.height > 1) {
+              const step = s.width / s.count;
+              ctx.shadowColor = "#ffaa33"; ctx.shadowBlur = 10;
+              for (let k = 0; k < s.count; k++) {
+                const bx = left + (k + 0.5) * step, h = s.height * (k % 2 === 0 ? 1.0 : 0.84), hw = step * 0.48;
+                ctx.fillStyle = "#080608"; ctx.strokeStyle = "#ffc95c"; ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(bx - hw, Config.GROUND_Y + 4);
+                ctx.lineTo(bx, Config.GROUND_Y - h);
+                ctx.lineTo(bx + hw, Config.GROUND_Y + 4);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+              }
+              ctx.shadowBlur = 0;
+            }
+          }
+          ctx.restore();
+        },
+      };
+
+      const FloorWaveSystem = {
+        waves: [],
+        clear() { this.waves = []; },
+        spawn(owner, x) {
+          this.waves.push({ owner, x, dir: -1, vx: -520, life: 1.5, hit: false });
+          this.waves.push({ owner, x, dir: 1, vx: 520, life: 1.5, hit: false });
+        },
+        update(dt, player, enemy) {
+          for (let i = this.waves.length - 1; i >= 0; i--) {
+            const w = this.waves[i];
+            w.x += w.vx * dt; w.life -= dt;
+            if (Math.random() < 0.6) Particles.allocSpark(w.x, Config.GROUND_Y - 6, (Math.random() - 0.5) * 60, -80 - Math.random() * 90, 2.4, 0.6, 2.2, "#ff3b3b", false, true);
+            const target = w.owner === enemy ? player : enemy;
+            if (!w.hit && target.grounded && !target.isInvulnerable() && Math.abs(target.x - w.x) < 34) {
+              w.hit = true;
+              const res = target.takeHit({ damage: 0.14, hitstun: 0.36, blockstun: 0.2, knockback: 260, causesKnockdown: true, isLow: true, breaksBlock: true, isHeavy: true, hitDir: w.dir });
+              if (res.hit) {
+                SoundFX.playHit({ isBlade: false, heavy: true, blocked: false });
+                Particles.spawnHitImpact(target.x, Config.GROUND_Y - 24, w.dir, false, true);
+                CombatSystem.triggerJuice(0.09, 10, w.dir);
+                if (res.lethal) RoundManager.triggerKO(w.owner === player ? "YOU" : "SHADOW");
+              }
+            }
+            if (w.life <= 0 || w.x < -40 || w.x > Config.WIDTH + 40) this.waves.splice(i, 1);
+          }
+        },
+        draw(ctx) {
+          if (this.waves.length === 0) return;
+          ctx.save();
+          for (const w of this.waves) {
+            ctx.fillStyle = "rgba(255, 42, 42, 0.85)"; ctx.shadowColor = "#ff2222"; ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.moveTo(w.x - 22 * w.dir, Config.GROUND_Y + 2);
+            ctx.quadraticCurveTo(w.x + 4 * w.dir, Config.GROUND_Y - 34, w.x + 18 * w.dir, Config.GROUND_Y + 2);
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+        },
+      };
 
       const Projectiles = {
         list: [], clear() { this.list = []; },
@@ -1423,6 +1913,13 @@
           for (let i = 0; i < n; i++) {
             const dir = i % 2 === 0 ? 1 : -1;
             this.allocSpark(x + (Math.random() - 0.5) * 28, y - 4, dir * (40 + Math.random() * 95), -20 - Math.random() * 45, 3.2 + Math.random() * 3.5, 0.65, 2.0, "rgba(255, 215, 165, 0.36)", false, true);
+          }
+        },
+        spawnSmokePuff(x, y) {
+          const n = SettingsStore.isBalancedVfx() ? 6 : 12;
+          for (let i = 0; i < n; i++) {
+            const a = Math.random() * Math.PI * 2, spd = 35 + Math.random() * 85;
+            this.allocSpark(x + (Math.random() - 0.5) * 24, y - 24 - Math.random() * 55, Math.cos(a) * spd, Math.sin(a) * spd * 0.45 - 25, 6 + Math.random() * 7, 0.75, 1.8, "rgba(155, 200, 185, 0.42)", false, true);
           }
         },
         spawnHitImpact(x, y, dir, blocked = false, heavy = false) {
@@ -1493,10 +1990,10 @@
             if (hit(w)) {
               let wid = w.id;
               if (wid === "cycle_weapon") {
-                const idx = WEAPON_IDS.indexOf(LoadoutUI.selectedWeapon);
+                const cur = (GameLoop.player && GameLoop.player.weaponId) || LoadoutUI.selectedWeapon;
+                const idx = WEAPON_IDS.indexOf(cur);
                 wid = WEAPON_IDS[(idx + 1) % WEAPON_IDS.length];
               }
-              LoadoutUI.selectedWeapon = wid;
               if (callbacks && callbacks.onWeaponPreview) callbacks.onWeaponPreview(wid);
               SoundFX.playClick();
               return true;
@@ -1706,18 +2203,20 @@
       // 7. SHADOW ENERGY, GUARD SYSTEM, AI, FIGHTER & COMBAT SYSTEM
       // =========================================================================
       const ShadowEnergySystem = {
-        skyDarkenTimer: 0, reset() { this.skyDarkenTimer = 0; },
+        skyDarkenTimer: 0, skyDarkenDuration: 0.52, reset() { this.skyDarkenTimer = 0; this.skyDarkenDuration = 0.52; },
         grantEnergy(fighter, amount) {
           const mods = !fighter.isSamurai ? UpgradeStats.getPlayerMods(fighter.weaponId, GameLoop.gameMode === "2P") : null;
-          fighter.energy = MathUtil.clamp(fighter.energy + amount * (mods ? mods.energyGainMult : 1.0), 0, 1.0);
+          const enrMult = fighter.enraged ? 1.25 : 1.0;
+          fighter.energy = MathUtil.clamp(fighter.energy + amount * (mods ? mods.energyGainMult : 1.0) * enrMult, 0, 1.0);
         },
-        triggerSpecialFlash(crimson = false) { this.skyDarkenTimer = 0.52; this.isCrimsonFlash = crimson; },
+        triggerSpecialFlash(crimson = false, duration = 0.52) { this.skyDarkenTimer = duration; this.skyDarkenDuration = duration; this.isCrimsonFlash = crimson; },
         update(dt) { if (this.skyDarkenTimer > 0) this.skyDarkenTimer = Math.max(0, this.skyDarkenTimer - dt); },
-        drawAtmosphereOverlay(ctx) { if (this.skyDarkenTimer <= 0) return; ctx.save(); const a = Math.min(0.62, (this.skyDarkenTimer / 0.52) * 0.62); ctx.fillStyle = this.isCrimsonFlash ? `rgba(64, 6, 10, ${a})` : `rgba(6, 4, 10, ${a})`; ctx.fillRect(0, 0, Config.WIDTH, Config.HEIGHT); ctx.restore(); },
+        drawAtmosphereOverlay(ctx) { if (this.skyDarkenTimer <= 0) return; ctx.save(); const a = Math.min(0.62, (this.skyDarkenTimer / (this.skyDarkenDuration || 0.52)) * 0.62); ctx.fillStyle = this.isCrimsonFlash ? `rgba(64, 6, 10, ${a})` : `rgba(6, 4, 10, ${a})`; ctx.fillRect(0, 0, Config.WIDTH, Config.HEIGHT); ctx.restore(); },
       };
 
       const GuardSystem = {
         canBlock(defender, isLowAttack, breaksBlock = false) {
+          if (GameLoop.gameMode === "DEATH_MATCH") return false;
           if (breaksBlock || !defender.grounded) return false;
           if (["attack", "hitstun", "knockdown", "getup", "ko"].includes(defender.state)) return false;
           if (isLowAttack) return defender.crouching;
@@ -1726,8 +2225,14 @@
       };
 
       const EnemyAI = {
-        state: "IDLE", timer: 0.4, reactionTimer: 0.14, shouldBlockCurrent: true,
-        reset() { this.state = "IDLE"; this.timer = 0.45; this.reactionTimer = 0.14; this.shouldBlockCurrent = true; },
+        state: "IDLE", timer: 0.4, reactionTimer: 0.14, shouldBlockCurrent: true, quirkCooldown: 2.0, shadowStepCd: 5.5, judgmentCd: 6.0,
+        stationaryTimer: 0, airTracked: false, spikeCooldown: 1.4, ricochetCd: 5.0,
+        reset() {
+          this.state = "IDLE"; this.timer = 0.45; this.reactionTimer = 0.14; this.shouldBlockCurrent = true;
+          this.quirkCooldown = 2.0; this.shadowStepCd = 5.5; this.judgmentCd = 6.0;
+          this.stationaryTimer = 0; this.airTracked = false; this.spikeCooldown = 1.4;
+          this.ricochetCd = 4.5 + Math.random() * 3.5;
+        },
         think(ai, player, dt, diffKey) {
           const baseDiff = DifficultyConfig[diffKey] || DifficultyConfig.NORMAL, traits = ai.bossTraits || BossTraits.getDefault();
           const aiOv = traits.ai || {};
@@ -1737,22 +2242,100 @@
             guardChance: aiOv.guardChance !== undefined ? aiOv.guardChance : baseDiff.guardChance,
             parryChance: aiOv.parryChance !== undefined ? aiOv.parryChance : (baseDiff.parryChance || 0.04),
           };
+          if (this.quirkCooldown > 0) this.quirkCooldown = Math.max(0, this.quirkCooldown - dt);
+          if (this.shadowStepCd > 0) this.shadowStepCd = Math.max(0, this.shadowStepCd - dt);
+          if (this.judgmentCd > 0) this.judgmentCd = Math.max(0, this.judgmentCd - dt);
+          if (this.spikeCooldown > 0) this.spikeCooldown = Math.max(0, this.spikeCooldown - dt);
+          if (this.ricochetCd > 0) this.ricochetCd = Math.max(0, this.ricochetCd - dt);
           const input = { moveX: 0, jump: false, down: false, attackMove: null, wantGuard: false, wantParry: false };
-          if (ai.state !== "idle") { if (ai.state === "hitstun") { this.state = "RETREAT"; this.timer = 0.42; } return input; }
+          if (ai.shadowStepTellTimer > 0) return input;
           const dist = Math.abs(player.x - ai.x), dirToPlayer = player.x >= ai.x ? 1 : -1;
-          if (diff.canShadowSpecial && ai.energy >= 1.0 && dist < 340 && Math.random() < 0.055) {
+
+          // TARGETER: Random-interval Ricochet Shot (6-11s, max 1 bullet or 2 on NIGHTMARE)
+          const maxBullets = diffKey === "NIGHTMARE" ? 2 : 1;
+          if (traits.id === "targeter" && ai.state === "idle" && ai.grounded && this.ricochetCd <= 0 && RicochetBulletSystem.bullets.length < maxBullets && dist > 175) {
+            this.ricochetCd = 6.0 + Math.random() * 5.0;
+            ai.startRicochetAim(dirToPlayer);
+            return input;
+          }
+
+          // SPIKY: Smart Predictive Spike Power (Behavior-driven, NOT timer-based)
+          if (traits.id === "spiky" && ai.state !== "ko" && ai.state !== "hitstun") {
+            if (player.grounded) {
+              this.airTracked = false;
+              if (Math.abs(player.vx) < 18) this.stationaryTimer += dt;
+              else this.stationaryTimer = Math.max(0, this.stationaryTimer - dt * 1.5);
+            } else {
+              this.stationaryTimer = 0;
+            }
+            if (this.spikeCooldown <= 0) {
+              if (player.state === "dash" && player.dashDir === -dirToPlayer && dist < 360) {
+                SpikeHazardSystem.spawnCluster(ai, ai.x + dirToPlayer * 90, 84, true, dirToPlayer, 2);
+                this.spikeCooldown = 3.0;
+              } else if (!player.grounded && !this.airTracked && player.vy > -520) {
+                const tLand = Math.max(0.16, (Config.GROUND_Y - player.y) / Math.max(240, Math.abs(player.vy) + 320));
+                const predX = MathUtil.clamp(player.x + player.vx * tLand, Config.ARENA_LEFT + 30, Config.ARENA_RIGHT - 30);
+                SpikeHazardSystem.spawnCluster(ai, predX, 108);
+                this.airTracked = true; this.spikeCooldown = 2.4;
+              } else if (this.stationaryTimer > 1.1) {
+                SpikeHazardSystem.spawnCluster(ai, player.x, 112);
+                this.stationaryTimer = 0; this.spikeCooldown = 2.6;
+              } else if ((player.x < 185 || player.x > 1095) && dist < 260) {
+                const inwardX = player.x < 185 ? player.x + 85 : player.x - 85;
+                SpikeHazardSystem.spawnCluster(ai, inwardX, 96);
+                this.spikeCooldown = 2.8;
+              }
+            }
+          }
+
+          if (ai.state !== "idle") { if (ai.state === "hitstun") { this.state = "RETREAT"; this.timer = 0.42; } return input; }
+          if (traits.id === "grandmaster" && ai.bossPhase >= 3 && this.judgmentCd <= 0 && ai.grounded && dist < 380) {
+            this.judgmentCd = 8.5;
+            ai.startCrimsonJudgment();
+            return input;
+          }
+          if (traits.id === "grandmaster" && ai.bossPhase >= 2 && this.shadowStepCd <= 0 && ai.grounded && (ai.x < 190 || ai.x > 1090 || (dist < 115 && Math.random() < 0.04))) {
+            this.shadowStepCd = 6.5;
+            Particles.spawnSmokePuff(ai.x, Config.GROUND_Y);
+            ai.x = MathUtil.clamp(player.x - player.facing * 125, Config.ARENA_LEFT, Config.ARENA_RIGHT);
+            ai.facing = player.x >= ai.x ? 1 : -1;
+            ai.shadowStepTellTimer = 0.30;
+            Particles.spawnSmokePuff(ai.x, Config.GROUND_Y);
+            Particles.allocRing(ai.x, ai.y - 75, 95, "rgba(255, 42, 42, 0.78)");
+            Callouts.spawn(ai.x, ai.y - 145, "SHADOW STEP!", "#ff4d4d", 17);
+            return input;
+          }
+          if (diff.canShadowSpecial && ai.energy >= 1.0 && dist < 340 && Math.random() < (ai.enraged ? 0.085 : 0.055)) {
             input.attackMove = (WEAPON_CATALOG[ai.weaponId] && WEAPON_CATALOG[ai.weaponId].specialId) || "shadowSpecial";
             return input;
           }
-          if (traits.shurikenRate > 0 && dist > 230 && ai.shurikenCooldown <= 0 && Math.random() < traits.shurikenRate) { ai.shurikenCooldown = Config.SHURIKEN_COOLDOWN; input.attackMove = "shuriken"; return input; }
+          // Signature Quirks per Story Opponent
+          if (traits.id === "ronin" && this.quirkCooldown <= 0 && dist > 280 && ai.hp < 1.0 && ai.timeSinceHit > 2.2) {
+            this.quirkCooldown = 6.5;
+            ai.hp = Math.min(1.0, ai.hp + 0.05); ai.chipHp = Math.max(ai.chipHp, ai.hp); ai.autoGuardReady = true;
+            Particles.allocRing(ai.x, ai.y - 75, 76, "rgba(255, 194, 92, 0.78)");
+            Callouts.spawn(ai.x, ai.y - 140, "CALM FOCUS", "#ffcf75", 16);
+          }
+          if (traits.shurikenRate > 0 && dist > 230 && ai.shurikenCooldown <= 0 && Math.random() < traits.shurikenRate) {
+            ai.shurikenCooldown = Config.SHURIKEN_COOLDOWN; input.attackMove = "shuriken";
+            if (traits.id === "viper" && ["HARD", "NIGHTMARE"].includes(diffKey)) ai.pendingDoubleShuriken = 0.16;
+            return input;
+          }
           const inc = Projectiles.list.find((p) => !p.deflected && p.owner === player && Math.abs(p.x - ai.x) < 280 && Math.sign(p.vx) === -dirToPlayer);
-          if (inc && this.state !== "EVADE") { this.reactionTimer -= dt; if (this.reactionTimer <= 0) { this.state = "EVADE"; this.evadeType = Math.random() < 0.55 ? "crouch" : "jump"; this.timer = this.evadeType === "crouch" ? 0.36 : 0.25; this.reactionTimer = diff.reactionBase + Math.random() * 0.1; } }
+          if (inc && this.state !== "EVADE") {
+            this.reactionTimer -= dt;
+            if (this.reactionTimer <= 0) {
+              this.state = "EVADE"; this.evadeType = Math.random() < 0.55 ? "crouch" : "jump"; this.timer = this.evadeType === "crouch" ? 0.36 : 0.25; this.reactionTimer = diff.reactionBase + Math.random() * 0.1;
+              if (traits.id === "viper" && this.quirkCooldown <= 0) { this.quirkCooldown = 3.5; Particles.spawnSmokePuff(ai.x, Config.GROUND_Y); }
+            }
+          }
           if (player.state === "attack" && dist < 210 && this.state !== "BLOCK" && this.state !== "EVADE") {
             this.reactionTimer -= dt;
             if (this.reactionTimer <= 0) {
               this.shouldBlockCurrent = Math.random() < diff.guardChance;
               this.shouldParryCurrent = this.shouldBlockCurrent && Math.random() < diff.parryChance;
               this.state = this.shouldBlockCurrent ? "BLOCK" : "RETREAT";
+              if (this.state === "RETREAT" && traits.id === "viper" && this.quirkCooldown <= 0) { this.quirkCooldown = 3.5; Particles.spawnSmokePuff(ai.x, Config.GROUND_Y); }
               this.timer = 0.32; this.reactionTimer = diff.reactionBase + Math.random() * 0.08;
             }
           }
@@ -1772,13 +2355,25 @@
           }
           if (this.state === "ATTACK") {
             const wCfg = WEAPON_CATALOG[ai.weaponId] || WEAPON_CATALOG.unarmed;
+            if (traits.id === "kage" && GameLoop.arenaId === "storm" && dist < 210 && this.quirkCooldown <= 0) {
+              this.quirkCooldown = 7.0;
+              WeatherSystem.triggerLightning(0.45);
+              Callouts.spawn(ai.x, ai.y - 145, "TEMPEST SLAM!", "#c896ff", 17);
+              input.attackMove = "katanaUpSlash";
+              this.state = "RETREAT"; this.timer = diff.idleWait + 0.15; return input;
+            }
             if (aiOv.sweepRate && dist < 135 && Math.random() < aiOv.sweepRate) { input.attackMove = "sweep"; }
             else if (ai.weaponId === "blood_reaper") {
-              if (dist < 150) { const r = Math.random(); input.attackMove = r < 0.42 ? "reaperSlash1" : r < 0.75 ? "reaperSlash2" : "reaperHeavy"; }
-              else if (dist < 240) input.attackMove = "reaperSlash1";
+              if (dist < 155) { const r = Math.random(); input.attackMove = r < 0.40 ? "reaperSlash1" : r < 0.72 ? "reaperSlash2" : "reaperHeavy"; }
+              else if (dist < 265) input.attackMove = (traits.id === "grandmaster" && Math.random() < 0.52) ? "reaperLash" : "reaperSlash1";
               else { this.state = "APPROACH"; this.timer = 0.5; return input; }
             }
-            else if (["katana", "long_sword", "spear", "axe", "staff", "dual_swords"].includes(ai.weaponId)) {
+            else if (ai.weaponId === "spear") {
+              if (dist < 105) { input.attackMove = Math.random() < 0.55 ? "shadowKick" : "spearThrust1"; }
+              else if (dist < 225) { input.attackMove = Math.random() < 0.55 ? "spearThrust1" : "spearThrust2"; }
+              else { this.state = "APPROACH"; this.timer = 0.45; return input; }
+            }
+            else if (["katana", "long_sword", "axe", "staff", "dual_swords", "rifle"].includes(ai.weaponId)) {
               const rch = wCfg.range > 0.8 ? 140 : 122;
               if (dist < rch) { const r = Math.random(); input.attackMove = r < 0.42 ? "katanaSlash" : r < 0.72 ? "katanaUpSlash" : "shadowKick"; }
               else if (dist < rch + 105) input.attackMove = Math.random() < 0.65 ? "katanaLunge" : "katanaSlash";
@@ -1805,7 +2400,9 @@
         setWeapon(weaponId) { this.weaponId = weaponId; this.rig.weaponId = weaponId; }
         applyBossTraits(traits) {
           this.bossTraits = { ...BossTraits.getDefault(), ...traits }; this.name = this.bossTraits.name;
-          this.rig.headStyle = this.bossTraits.headStyle; this.rig.shoulderArmor = this.bossTraits.shoulderArmor; this.rig.cloak = !!this.bossTraits.cloak; this.rig.glowColor = this.bossTraits.glowColor;
+          this.rig.headStyle = this.bossTraits.headStyle; this.rig.shoulderArmor = this.bossTraits.shoulderArmor; this.rig.spikyArmor = !!this.bossTraits.spikyArmor;
+          this.rig.cyberLimbs = !!this.bossTraits.cyberLimbs; this.rig.cyberScarf = !!this.bossTraits.cyberScarf;
+          this.rig.cloak = !!this.bossTraits.cloak; this.rig.glowColor = this.bossTraits.glowColor;
         }
         syncPlayerCosmetics() { if (!this.isSamurai) this.rig.glowColor = UpgradeStats.getPlayerMods(this.weaponId, GameLoop.gameMode === "2P").aura.color; }
         resetForRound(preserveHp = false) {
@@ -1816,17 +2413,42 @@
           this.jumpStage = "none"; this.jumpStageTimer = 0;
           this.prevMoveX = 0; this.lastTapDir = 0; this.lastTapTime = -1; this.pivotTimer = 0; this.brakeTimer = 0; this.dashDir = 1;
           this.hasHitThisSwing = false; this.wasBlockedThisSwing = false; this.secondDashReset = false; this.comboQueued = false; this.shurikenCooldown = 0;
+          this.rollCooldown = 0; this.rollAfterimageTimer = 0;
+          this.enraged = false; this.doubleStormDone = false; this.pendingDoubleShuriken = 0;
+          this.bossPhase = 1; this.desperation = false; this.shadowStepTellTimer = 0; this.judgmentState = "none"; this.judgmentTimer = 0; this.bossHidden = false;
           this.prevAtkTip = null; this.koBounced = false; this.airBounce = 0;
           this.inputBuffer = []; this.parryWindowTimer = 0; this.wasHoldingBack = false; this.prevJumpHeld = false;
-          this.rig.trailPoints = []; this.rig.afterimages = []; this.rig.currentPose = { ...(this.isSamurai ? Poses.idleSamurai : Poses.idle) };
+          this.rig.enraged = false; this.rig.glintTell = 0; this.rig.rifleLaser = 0; this.rig.rollSpinDeg = 0; this.rig.trailPoints = []; this.rig.afterimages = []; this.rig.currentPose = { ...(this.isSamurai ? Poses.idleSamurai : Poses.idle) };
           this.rig.resetChains(this.x, Config.GROUND_Y - 135); this.syncPlayerCosmetics();
           this.joints = this.rig.computeJoints(this.x, Config.GROUND_Y, this.facing, this.bossTraits.scale || 1.0, true);
         }
-        startAttack(moveKey) {
+        startRoll(dir) {
+          if (this.rollCooldown > 0 || !this.grounded) return false;
+          this.state = "roll"; this.dashDir = dir; this.stateTimer = 0.42; this.rollAfterimageTimer = 0;
+          this.currentMove = null; this.rig.trailPoints = []; this.crouching = true;
+          this.vx = dir * 480;
+          Particles.spawnDust(this.x, Config.GROUND_Y, 7);
+          SoundFX.playRoll();
+          return true;
+        }
+        startRicochetAim(dir) {
+          this.facing = dir || this.facing;
+          this.state = "ricochetAim"; this.stateTimer = 0.55; this.vx = 0; this.currentMove = null;
+          SoundFX.playRifleCock();
+          Callouts.spawn(this.x, this.y - 145, "LOCK ON!", "#ff4838", 17);
+        }
+        startCrimsonJudgment() {
+          this.state = "judgment"; this.judgmentState = "rise"; this.judgmentTimer = 0;
+          this.vy = -980; this.vx = 0; this.grounded = false; this.currentMove = null;
+          Particles.allocRing(this.x, Config.GROUND_Y - 30, 120, "rgba(255, 42, 42, 0.9)");
+          SoundFX.playShadowSpecial();
+          Callouts.spawn(this.x, this.y - 165, "CRIMSON JUDGMENT!", "#ff3838", 22);
+        }
+        startAttack(moveKey, freeSpecial = false) {
           const base = Moves[moveKey]; if (!base) return false;
           const w = WEAPON_CATALOG[this.weaponId] || WEAPON_CATALOG.unarmed, is2P = GameLoop.gameMode === "2P";
           const mods = !this.isSamurai ? UpgradeStats.getPlayerMods(this.weaponId, is2P) : null, move = { ...base };
-          const spMult = w.speedMult * (mods ? mods.weaponSpeedMult : 1.0);
+          const spMult = Math.min(1.38, w.speedMult * (mods ? mods.weaponSpeedMult : 1.0) * (this.enraged ? 1.12 : 1.0));
           if (base.usesWeapon) {
             move.windup = base.windup / spMult; move.active = base.active / Math.sqrt(spMult); move.recovery = base.recovery / spMult;
             move.damage = base.damage * w.damageMult * (mods ? mods.weaponDamageMult : 1.0); move.lungeVx = base.lungeVx * w.lungeMult;
@@ -1835,7 +2457,8 @@
             if (!base.isShadowSpecial) move.trailColor = this.isSamurai ? "rgba(255, 95, 95, 0.85)" : (w.trailColor || (mods ? mods.aura.trail : "rgba(180,248,255,0.8)"));
           }
           if (move.isShadowSpecial) {
-            this.energy = 0; if (mods) move.damage *= mods.specialDamageMult;
+            if (!freeSpecial) { this.energy = 0; this.doubleStormDone = false; }
+            if (mods) move.damage *= mods.specialDamageMult;
             move.trailColor = move.isBloodStorm ? "rgba(255, 42, 42, 0.96)" : (this.isSamurai ? "rgba(255, 65, 65, 0.95)" : (mods ? mods.aura.trail : "rgba(70, 240, 255, 0.95)"));
             if (this.bossTraits.doubleDash) move.active = 0.30; ShadowEnergySystem.triggerSpecialFlash(!!move.isBloodStorm); SoundFX.playShadowSpecial();
           }
@@ -1864,7 +2487,12 @@
           if (["katana", "dual_swords", "long_sword", "axe", "staff"].includes(this.weaponId)) return isDown ? "weaponFinisher" : "weaponSlash1";
           return "jab";
         }
-        isInvulnerable() { return ["knockdown", "getup", "ko", "roll"].includes(this.state); }
+        hasRollIFrames() {
+          if (this.state !== "roll") return false;
+          const u = 1 - this.stateTimer / 0.42;
+          return u >= 0.14 && u <= 0.78;
+        }
+        isInvulnerable() { return ["knockdown", "getup", "ko"].includes(this.state) || this.hasRollIFrames(); }
         getHurtCapsules() {
           const j = this.joints, s = j.scale || 1.0;
           return [
@@ -1881,7 +2509,7 @@
           if (this.state !== "attack" || this.movePhase !== "active" || !this.currentMove || this.hasHitThisSwing) return null;
           const m = this.currentMove, wCfg = WEAPON_CATALOG[this.weaponId] || WEAPON_CATALOG.unarmed; let pt = null;
           if (m.joint === "lFoot") pt = this.joints.lLeg.toe;
-          else if (m.isBloodStorm && this.rig.reaperChain && this.rig.reaperChain.length > 0) pt = this.rig.reaperChain[this.rig.reaperChain.length - 1];
+          else if ((m.isBloodStorm || m.isChainLash) && this.rig.reaperChain && this.rig.reaperChain.length > 0) pt = this.rig.reaperChain[this.rig.reaperChain.length - 1];
           else if (m.usesWeapon && wCfg.gripType === "dual_wield") pt = m.joint === "lHand" ? (this.joints.lWeaponTip || this.joints.lArm.hand) : (this.joints.weaponTip || this.joints.rArm.hand);
           else if (m.joint === "katana" || (m.usesWeapon && this.weaponId !== "unarmed")) pt = this.joints.weaponTip || this.joints.rArm.hand;
           else if (m.joint === "lHand") pt = this.joints.lArm.hand; else if (m.joint === "rHand") pt = this.joints.rArm.hand;
@@ -1930,13 +2558,22 @@
         triggerKO(hitDir) { this.state = "ko"; this.koBounced = false; this.currentMove = null; this.rig.trailPoints = []; this.vx = hitDir * 250; this.vy = -280; this.grounded = false; }
         update(dt, time, manualInput, opponent, controlsLocked, difficulty = "NORMAL", useAI = false) {
           this.shurikenCooldown = Math.max(0, this.shurikenCooldown - dt);
+          this.rollCooldown = Math.max(0, this.rollCooldown - dt);
           this.chipHp = MathUtil.damp(this.chipHp, this.hp, 4.5, dt);
           this.rig.updateTrail(dt);
 
-          if (!controlsLocked && this.bossTraits.energyRegen > 0 && this.state !== "ko") ShadowEnergySystem.grantEnergy(this, this.bossTraits.energyRegen * dt);
-          if ((this.bossTraits.darkAura || this.weaponId === "blood_reaper") && this.state !== "ko" && Math.random() < 0.28) {
+          if (!controlsLocked && this.bossTraits.energyRegen > 0 && this.state !== "ko") ShadowEnergySystem.grantEnergy(this, this.bossTraits.energyRegen * (this.enraged ? 1.25 : 1.0) * dt);
+          if ((this.bossTraits.darkAura || this.weaponId === "blood_reaper" || this.enraged) && this.state !== "ko" && Math.random() < (this.enraged ? 0.68 : 0.28)) {
             const pPt = this.weaponId === "blood_reaper" && this.joints.weaponTip ? this.joints.weaponTip : { x: this.x, y: this.y };
-            Particles.spawnAuraEmber(pPt.x, pPt.y + 30, "rgba(255, 45, 45, 0.78)");
+            Particles.spawnAuraEmber(pPt.x, pPt.y + 30, this.enraged ? "rgba(255, 62, 62, 0.92)" : "rgba(255, 45, 45, 0.78)");
+            if (this.enraged && Math.random() < 0.45) Particles.spawnAuraEmber(this.x, this.y - 70, "rgba(255, 40, 40, 0.85)");
+          }
+          if (this.pendingDoubleShuriken > 0) {
+            this.pendingDoubleShuriken -= dt;
+            if (this.pendingDoubleShuriken <= 0 && this.state !== "ko" && this.state !== "hitstun") {
+              SoundFX.playWhoosh("shuriken");
+              Projectiles.spawnShuriken(this, this.joints.rArm.hand.x + this.facing * 14, this.joints.shoulder.y - 4, this.facing);
+            }
           }
           if (this.weaponId === "nunchucks" || this.weaponId === "blood_reaper") {
             const spinRate = this.state === "attack" && this.movePhase === "active" ? 20 : 3.2;
@@ -1996,6 +2633,10 @@
           const idlePose = this.weaponId === "blood_reaper" ? Poses.reaperIdle : (this.isSamurai || this.weaponId !== "unarmed" ? Poses.idleSamurai : Poses.idle);
           let targetPose = idlePose, poseSpeed = 14, addBreathing = true, easeMode = "quad";
 
+          if (this.shadowStepTellTimer > 0) this.shadowStepTellTimer = Math.max(0, this.shadowStepTellTimer - dt);
+          this.rig.rifleLaser = this.state === "ricochetAim" ? 1 : 0;
+          this.rig.glintTell = (this.state === "attack" && this.movePhase === "windup" && this.currentMove && this.currentMove.hasGlintTell && this.stateTimer <= 0.19) ? MathUtil.clamp(this.stateTimer / 0.19, 0.2, 1.0) : 0;
+          this.rig.rollSpinDeg = 0;
           if (this.state === "ko") { addBreathing = false; this.jumpStage = "none"; targetPose = Poses.knockdown; poseSpeed = 14; this.vx *= Math.exp(-4.5 * dt); }
           else if (this.state === "attack" && this.currentMove) {
             addBreathing = false; const m = this.currentMove; this.stateTimer -= dt;
@@ -2023,33 +2664,71 @@
               if (this.stateTimer <= 0) {
                 if (m.isHeavyImpact && this.grounded) { Particles.spawnDust(this.x + this.facing * 60, Config.GROUND_Y, 10); CombatSystem.triggerJuice(0.03, 7, 1); }
                 this.prevAtkTip = null;
-                if (this.comboQueued && m.nextCombo) this.startAttack(m.nextCombo); else { this.movePhase = "recovery"; this.stateTimer = m.recovery; }
+                if (m.isBloodStorm && this.enraged && !this.doubleStormDone && ["HARD", "NIGHTMARE", "BOSS"].includes(GameLoop.difficulty)) {
+                  this.doubleStormDone = true;
+                  this.startAttack("bloodStorm", true);
+                } else if (this.comboQueued && m.nextCombo) this.startAttack(m.nextCombo); else { this.movePhase = "recovery"; this.stateTimer = m.recovery; }
               }
             } else if (this.movePhase === "recovery") {
               targetPose = !this.grounded ? Poses.jumpFall : idlePose; poseSpeed = 14; easeMode = "quad"; if (this.grounded) this.vx *= Math.exp(-10 * dt);
-              const cancelOpen = !this.wasBlockedThisSwing && this.stateTimer <= m.recovery * 0.55;
-              if (cancelOpen && !useAI && !controlsLocked) {
-                const chainable = ["jab", "cross", "weaponSlash1", "weaponSlash2", "reaperSlash1", "reaperSlash2", "spearThrust1", "spearThrust2"].includes(m.name);
-                const launcher = this.hasHitThisSwing && ["uppercut", "weaponSlash2", "reaperSlash2"].includes(m.name);
-                const buf = this.consumeBuffer(launcher ? ["punch", "kick", "jump"] : chainable ? ["punch", "kick"] : ["punch"]);
-                if (buf) {
-                  if (buf.action === "punch" && m.nextCombo) { this.startAttack(m.nextCombo); }
-                  else if (buf.action === "kick" && chainable) { this.startAttack(buf.down ? "sweep" : "kick"); }
-                  else if (buf.action === "jump" && launcher && this.grounded) {
-                    this.state = "idle"; this.currentMove = null; this.vy = Config.JUMP_VELOCITY; this.grounded = false; this.jumpStage = "takeoff"; this.jumpStageTimer = 0.07;
+                const cancelOpen = !this.wasBlockedThisSwing && this.stateTimer <= m.recovery * 0.60;
+                if (cancelOpen && !useAI && !controlsLocked) {
+                  if (activeInput && activeInput.moveX !== 0 && this.prevMoveX === 0 && activeInput.moveX === this.lastTapDir && (time - this.lastTapTime) <= 0.25 && this.startRoll(activeInput.moveX)) {
+                    this.lastTapDir = 0;
+                  } else {
+                    const chainable = ["jab", "cross", "weaponSlash1", "weaponSlash2", "reaperSlash1", "reaperSlash2", "spearThrust1", "spearThrust2"].includes(m.name);
+                    const launcher = this.hasHitThisSwing && ["uppercut", "weaponSlash2", "reaperSlash2"].includes(m.name);
+                    const buf = this.consumeBuffer(launcher ? ["punch", "kick", "jump"] : chainable ? ["punch", "kick"] : ["punch"]);
+                    if (buf) {
+                      if (buf.action === "punch" && m.nextCombo) { this.startAttack(m.nextCombo); }
+                      else if (buf.action === "kick" && chainable) { this.startAttack(buf.down ? "sweep" : "kick"); }
+                      else if (buf.action === "jump" && launcher && this.grounded) {
+                        this.state = "idle"; this.currentMove = null; this.vy = Config.JUMP_VELOCITY; this.grounded = false; this.jumpStage = "takeoff"; this.jumpStageTimer = 0.07;
+                      }
+                    }
                   }
                 }
-              }
               if (this.state === "attack" && this.stateTimer <= 0) {
                 if (this.comboQueued && m.nextCombo) this.startAttack(m.nextCombo); else { this.state = "idle"; this.currentMove = null; }
               }
             }
           } else if (this.state === "hitstun") { addBreathing = false; this.jumpStage = "none"; targetPose = Poses.hitstun; poseSpeed = 24; easeMode = "snap"; this.vx *= Math.exp(-10 * dt); this.stateTimer -= dt; if (this.stateTimer <= 0) this.state = "idle"; }
           else if (this.state === "airstun") { addBreathing = false; this.jumpStage = "none"; targetPose = Poses.hitstun; poseSpeed = 18; this.vx *= Math.exp(-2.5 * dt); }
-          else if (this.state === "blockstun") { addBreathing = false; this.jumpStage = "none"; targetPose = this.crouching ? Poses.guardCrouch : Poses.guard; poseSpeed = 28; easeMode = "snap"; this.vx *= Math.exp(-12 * dt); this.blocking = true; this.stateTimer -= dt; if (this.stateTimer <= 0) this.state = "idle"; }
+          else if (this.state === "blockstun") {
+            addBreathing = false; this.jumpStage = "none"; targetPose = this.crouching ? Poses.guardCrouch : Poses.guard; poseSpeed = 28; easeMode = "snap"; this.vx *= Math.exp(-12 * dt); this.blocking = true; this.stateTimer -= dt;
+            if (!useAI && !controlsLocked && activeInput && activeInput.moveX !== 0 && this.prevMoveX === 0 && activeInput.moveX === this.lastTapDir && (time - this.lastTapTime) <= 0.25 && this.startRoll(activeInput.moveX)) {
+              this.lastTapDir = 0;
+            } else if (this.stateTimer <= 0) this.state = "idle";
+          }
           else if (this.state === "knockdown") { addBreathing = false; this.jumpStage = "none"; targetPose = Poses.knockdown; poseSpeed = 16; this.vx *= Math.exp(-6 * dt); if (this.grounded) { this.stateTimer -= dt; if (this.stateTimer <= 0) { this.state = "getup"; this.stateTimer = 0.28; } } }
           else if (this.state === "getup") { addBreathing = false; this.jumpStage = "none"; targetPose = Poses.getup; poseSpeed = 14; this.vx = 0; this.stateTimer -= dt; if (this.stateTimer <= 0) this.state = "idle"; }
-          else if (this.state === "dash") {
+          else if (this.state === "judgment") {
+            addBreathing = false; this.jumpStage = "none"; targetPose = Poses.reaperHeavyWindup; poseSpeed = 24;
+            if (this.judgmentState === "rise") {
+              if (this.y <= 190) { this.judgmentState = "hover"; this.judgmentTimer = 0.35; this.vy = 0; }
+            } else if (this.judgmentState === "hover") {
+              this.vy = -Config.GRAVITY * dt;
+              this.judgmentTimer -= dt;
+              if (this.judgmentTimer <= 0) { this.judgmentState = "slam"; this.vy = 1350; SoundFX.playWhoosh("blood_reaper"); }
+            } else if (this.judgmentState === "slam") {
+              targetPose = Poses.reaperHeavyActive; poseSpeed = 32;
+            }
+          } else if (this.state === "judgmentRecover") {
+            addBreathing = false; this.jumpStage = "none"; targetPose = Poses.crouch; poseSpeed = 16; this.vx *= Math.exp(-10 * dt);
+            this.stateTimer -= dt; if (this.stateTimer <= 0) this.state = "idle";
+          } else if (this.state === "ricochetAim") {
+            addBreathing = false; this.jumpStage = "none"; targetPose = Poses.rifleAim; poseSpeed = 24; this.vx *= Math.exp(-12 * dt);
+            this.stateTimer -= dt;
+            if (this.stateTimer <= 0) {
+              this.state = "idle";
+              const mx = this.joints.rArm.hand.x + this.facing * 86, my = this.joints.rArm.hand.y - 2;
+              const aimVy = (Math.random() - 0.5) * 180;
+              RicochetBulletSystem.spawn(this, mx, my, this.facing * 920, aimVy);
+              Particles.spawnHitImpact(mx, my, this.facing, false, true);
+              SoundFX.playRifleShot();
+              CombatSystem.triggerJuice(0.03, 5, this.facing);
+            }
+          } else if (this.state === "dash") {
             addBreathing = false; this.jumpStage = "none";
             const isFwd = this.dashDir * this.facing > 0;
             targetPose = isFwd ? Poses.dashForward : Poses.dashBack;
@@ -2059,28 +2738,57 @@
             if (this.stateTimer <= 0) { this.state = "idle"; this.brakeTimer = 0.08; }
           } else if (this.state === "roll") {
             addBreathing = false; this.jumpStage = "none";
-            targetPose = this.stateTimer > 0.09 ? Poses.combatRoll : Poses.guardCrouch;
-            poseSpeed = 28; easeMode = "snap";
-            this.vx *= Math.exp(-3.2 * dt);
+            const u = MathUtil.clamp(1 - this.stateTimer / 0.42, 0, 1);
+            const rollSign = this.dashDir * this.facing;
+            if (u < 0.20) {
+              // Phase 1: Dive / Tuck-In (hands plant toward wooden floor)
+              targetPose = Poses.combatRoll; poseSpeed = 34; easeMode = "snap";
+              this.rig.rollSpinDeg = 28 * (u / 0.20) * rollSign;
+            } else if (u < 0.64) {
+              // Phase 2: 360-deg Inversion Arc (easeInOutSine)
+              targetPose = Poses.combatRoll; poseSpeed = 40; easeMode = "snap";
+              const t = (u - 0.20) / 0.44;
+              const eased = 0.5 * (1 - Math.cos(Math.PI * t));
+              this.rig.rollSpinDeg = (28 + eased * 312) * rollSign;
+            } else {
+              // Phase 3: Plant & Pop-Up Recovery
+              targetPose = Poses.guardCrouch; poseSpeed = 24; easeMode = "quad";
+              const t = (u - 0.64) / 0.36;
+              this.rig.rollSpinDeg = MathUtil.lerp(340 * rollSign, 360 * rollSign, t);
+            }
+            if (this.hasRollIFrames()) {
+              this.rollAfterimageTimer -= dt;
+              if (this.rollAfterimageTimer <= 0) {
+                this.rollAfterimageTimer = 0.065;
+                this.rig.recordAfterimage(this.joints, this.facing, "rgba(20, 22, 32, 0.72)");
+              }
+              if (Math.random() < 0.45) Particles.spawnDust(this.x - this.dashDir * 18, Config.GROUND_Y, 1);
+            }
+            this.vx *= Math.exp(-2.8 * dt);
             this.crouching = true;
             this.stateTimer -= dt;
-            if (this.stateTimer <= 0) { this.state = "idle"; this.crouching = false; }
+            if (this.stateTimer <= 0) {
+              this.state = "idle"; this.crouching = false; this.rollCooldown = 0.35; this.rig.rollSpinDeg = 0;
+              if (opponent && Math.abs(opponent.x - this.x) > 10) {
+                this.facing = opponent.x >= this.x ? 1 : -1;
+                opponent.facing = -this.facing;
+              }
+            }
           } else {
             if (activeInput && !controlsLocked) {
               const rawMx = activeInput.moveX || 0;
               if (this.grounded && this.jumpStage === "none" && rawMx !== 0 && this.prevMoveX === 0) {
-                if (rawMx === this.lastTapDir && (time - this.lastTapTime) <= 0.28) {
+                if (rawMx === this.lastTapDir && (time - this.lastTapTime) <= 0.25) {
                   this.lastTapDir = 0;
-                  if (activeInput.down || this.crouching) {
-                    this.state = "roll"; this.dashDir = rawMx; this.stateTimer = 0.34;
-                    this.vx = rawMx * 490; Particles.spawnDust(this.x, Config.GROUND_Y, 6); SoundFX.playWhoosh("unarmed");
-                  } else if (rawMx * this.facing > 0) {
-                    this.state = "dash"; this.dashDir = rawMx; this.stateTimer = 0.20;
-                    this.vx = rawMx * 560; Particles.spawnDust(this.x, Config.GROUND_Y, 6); SoundFX.playWhoosh("unarmed");
-                  } else {
-                    this.state = "dash"; this.dashDir = rawMx; this.stateTimer = 0.22;
-                    this.vx = rawMx * 440; this.vy = -165; this.grounded = false;
-                    Particles.spawnDust(this.x, Config.GROUND_Y, 5); SoundFX.playWhoosh("unarmed");
+                  if (!this.startRoll(rawMx)) {
+                    if (rawMx * this.facing > 0) {
+                      this.state = "dash"; this.dashDir = rawMx; this.stateTimer = 0.20;
+                      this.vx = rawMx * 560; Particles.spawnDust(this.x, Config.GROUND_Y, 6); SoundFX.playWhoosh("unarmed");
+                    } else {
+                      this.state = "dash"; this.dashDir = rawMx; this.stateTimer = 0.22;
+                      this.vx = rawMx * 440; this.vy = -165; this.grounded = false;
+                      Particles.spawnDust(this.x, Config.GROUND_Y, 5); SoundFX.playWhoosh("unarmed");
+                    }
                   }
                 } else {
                   this.lastTapDir = rawMx; this.lastTapTime = time;
@@ -2164,7 +2872,13 @@
               if (!wasGrounded) {
                 SoundFX.playLand();
                 Particles.spawnDust(this.x, Config.GROUND_Y, 8);
-                if (this.state === "airstun") { this.state = "knockdown"; this.stateTimer = 0.45; }
+                if (this.state === "judgment") {
+                  this.judgmentState = "none"; this.state = "judgmentRecover"; this.stateTimer = 0.85;
+                  FloorWaveSystem.spawn(this, this.x);
+                  Particles.spawnDust(this.x, Config.GROUND_Y, 16);
+                  CombatSystem.triggerJuice(0.11, 14, 1);
+                  SoundFX.playHit({ isBlade: false, heavy: true, blocked: false });
+                } else if (this.state === "airstun") { this.state = "knockdown"; this.stateTimer = 0.45; }
                 else if (this.state === "idle") { this.jumpStage = "land"; this.jumpStageTimer = 0.09; }
                 else this.jumpStage = "none";
               }
@@ -2174,15 +2888,17 @@
           this.x = MathUtil.clamp(this.x, Config.ARENA_LEFT, Config.ARENA_RIGHT);
           const isMoving = this.state === "idle" && this.jumpStage === "none" && this.grounded && Math.abs(this.vx) > 22;
           this.rig.updatePose(targetPose, dt, time, this.walkCycle, isMoving, poseSpeed, addBreathing, easeMode);
-          const groundLock = this.grounded && !["knockdown", "ko"].includes(this.state);
+          const groundLock = this.state === "roll" ? "roll" : (this.grounded && !["knockdown", "ko"].includes(this.state));
           this.joints = this.rig.computeJoints(this.x, this.y, this.facing, this.bossTraits.scale || 1.0, groundLock);
           this.rig.updateChains(this.joints, this.facing, dt, time, this.vx, this.vy, !!(this.state === "attack" && this.movePhase === "active" && this.currentMove && this.currentMove.isBloodStorm));
         }
         drawShadow(ctx) { const s = MathUtil.clamp(1 - Math.max(0, Config.GROUND_Y - this.y) / 280, 0.35, 1) * (this.bossTraits.scale || 1.0); ctx.save(); ctx.fillStyle = `rgba(0, 0, 0, ${0.55 * Math.min(1, s)})`; ctx.beginPath(); ctx.ellipse(this.x, Config.GROUND_Y + 4, 48 * s, 10 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
         draw(ctx) {
+          if (this.bossHidden) return;
           this.drawShadow(ctx);
+          this.rig.enraged = this.enraged;
           const tg = this.isSamurai && this.state === "attack" && this.movePhase === "windup" ? 0.5 + 0.5 * Math.sin(this.stateTimer * 28) : 0;
-          const ef = (this.state === "attack" && this.currentMove && this.currentMove.isShadowSpecial) || this.bossTraits.darkAura ? 1.0 : this.energy >= 1.0 ? 0.55 : 0;
+          const ef = this.enraged ? 1.35 : ((this.state === "attack" && this.currentMove && this.currentMove.isShadowSpecial) || this.bossTraits.darkAura ? 1.0 : this.energy >= 1.0 ? 0.55 : 0);
           const mods = !this.isSamurai ? UpgradeStats.getPlayerMods(this.weaponId, GameLoop.gameMode === "2P") : null;
           this.rig.draw(ctx, this.joints, this.facing, tg, ef, mods ? mods.maxWeaponGlint : false);
         }
@@ -2245,9 +2961,10 @@
           const hitbox = attacker.getActiveHitbox(); if (!hitbox || defender.isInvulnerable()) return;
           if (this.sweptCapsuleHitsFighter(hitbox, defender)) {
             attacker.hasHitThisSwing = true; const m = hitbox.move, hitDir = defender.x >= attacker.x ? 1 : -1;
-            const isCrit = !!m.critChance && Math.random() < m.critChance;
+            const isDeathMatch = GameLoop.gameMode === "DEATH_MATCH";
+            const isCrit = !!m.critChance && Math.random() < (m.critChance + (isDeathMatch ? 0.15 : 0));
             const diffDmg = (attacker.isSamurai && GameLoop.gameMode !== "2P" && DifficultyConfig[GameLoop.difficulty]) ? DifficultyConfig[GameLoop.difficulty].dmgMult : 1.0;
-            const dmg = (isCrit ? m.damage * 1.45 : m.damage) * diffDmg;
+            const dmg = (isCrit ? m.damage * 1.45 : m.damage) * diffDmg * (isDeathMatch ? 1.45 : 1.0);
             const heavy = isCrit || m.damage >= 0.095 || !!m.causesKnockdown || !!m.isShadowSpecial || !!m.isHeavyImpact;
             const result = defender.takeHit({
               damage: dmg, hitstun: m.hitstun, blockstun: m.blockstun, knockback: m.knockback,
@@ -2261,7 +2978,8 @@
                 Particles.allocRing(hitbox.x, hitbox.y, 92, "rgba(255, 245, 175, 0.98)");
                 Particles.spawnHitImpact(hitbox.x, hitbox.y, hitDir, false, true);
                 Callouts.spawn(hitbox.x, hitbox.y - 30, "PARRY!", "#fff2a8", 21);
-                attacker.state = "hitstun"; attacker.stateTimer = 0.34; attacker.currentMove = null; attacker.vx = -hitDir * 240;
+                attacker.state = "hitstun"; attacker.stateTimer = m.hasGlintTell ? 1.0 : 0.34; attacker.currentMove = null; attacker.vx = -hitDir * 240;
+                if (m.hasGlintTell) Callouts.spawn(attacker.x, attacker.y - 150, "STAGGERED!", "#ffd24a", 20);
                 CameraSystem.triggerHitPunch(hitbox.x, hitbox.y, 0.045, 0.18);
                 this.triggerJuice(0.10, 8.5, hitDir);
                 return;
@@ -2286,12 +3004,20 @@
               if (heavy || m.isShadowSpecial || isCrit) CameraSystem.triggerHitPunch(hitbox.x, hitbox.y, m.isShadowSpecial ? 0.05 : 0.04, 0.18);
               this.triggerJuice(result.lethal ? 0.12 : result.blocked ? m.hitstop * 0.65 : m.hitstop, result.lethal ? 14 : result.blocked ? m.shake * 0.55 : m.shake, hitDir);
               if (result.lethal) RoundManager.triggerKO(attacker === GameLoop.player ? "YOU" : "SHADOW");
+              else if (defender.bossTraits && defender.bossTraits.id === "grandmaster" && defender.hp > 0 && GameLoop.gameMode !== "TRAINING") {
+                if (defender.bossPhase < 2 && defender.hp < 0.65) RoundManager.triggerBossAwaken(defender);
+                else if (defender.bossPhase < 3 && defender.hp < 0.30) RoundManager.triggerBossDesperation(defender);
+              }
             }
           }
         },
         resolveProjectiles(player, enemy) {
           for (const proj of Projectiles.list) {
-            if (!proj.active || proj.deflected) continue; const defender = proj.owner === player ? enemy : player; if (defender.isInvulnerable()) continue;
+            if (!proj.active || proj.deflected) continue; const defender = proj.owner === player ? enemy : player;
+            if (defender.hasRollIFrames() && !proj.dodged && this.circleIntersectsBox(proj.x, proj.y, proj.radius + 8, defender.getHurtbox())) {
+              proj.dodged = true; Callouts.spawn(defender.x, defender.y - 125, "DODGED!", Config.CYAN_GLOW, 17); continue;
+            }
+            if (defender.isInvulnerable()) continue;
             if (this.circleIntersectsBox(proj.x, proj.y, proj.radius, defender.getHurtbox())) {
               const m = Moves.shuriken, hitDir = proj.vx >= 0 ? 1 : -1;
               const result = defender.takeHit({ damage: m.damage, hitstun: m.hitstun, blockstun: m.blockstun, knockback: m.knockback, causesKnockdown: false, isLow: false, breaksBlock: false, hitDir });
@@ -2303,6 +3029,10 @@
                 Particles.spawnHitImpact(proj.x, proj.y, hitDir, result.blocked, result.lethal);
                 this.triggerJuice(result.lethal ? 0.12 : m.hitstop, result.lethal ? 14 : m.shake, hitDir);
                 if (result.lethal) RoundManager.triggerKO(proj.owner === player ? "YOU" : "SHADOW");
+                else if (defender.bossTraits && defender.bossTraits.id === "grandmaster" && defender.hp > 0 && GameLoop.gameMode !== "TRAINING") {
+                  if (defender.bossPhase < 2 && defender.hp < 0.65) RoundManager.triggerBossAwaken(defender);
+                  else if (defender.bossPhase < 3 && defender.hp < 0.30) RoundManager.triggerBossDesperation(defender);
+                }
               }
             }
           }
@@ -2323,7 +3053,7 @@
       }
 
       const ShopUI = {
-        spendPop: null, selectedId: "blood_reaper",
+        spendPop: null, selectedId: "blood_reaper", returnTarget: "LOADOUT",
         gearRows: [{ id: "armor", label: "DOJO GI (HP)", x: 645, y: 404, w: 280, h: 64 }, { id: "spirit", label: "SHADOW SPIRIT", x: 938, y: 404, w: 280, h: 64 }],
         auraCards: [{ id: "cyan", x: 645, y: 492, w: 136, h: 58 }, { id: "gold", x: 789, y: 492, w: 136, h: 58 }, { id: "violet", x: 933, y: 492, w: 136, h: 58 }, { id: "crimson", x: 1077, y: 492, w: 141, h: 58 }],
         equipBtn: { x: 645, y: 332, w: 274, h: 46 },
@@ -2609,9 +3339,9 @@
           if (Math.hypot(pt.x - this.fullscreenBtn.x, pt.y - this.fullscreenBtn.y) <= this.fullscreenBtn.r + 6) { SoundFX.playClick(); FullscreenHelper.toggle(); return true; }
           if (Math.hypot(pt.x - this.muteBtn.x, pt.y - this.muteBtn.y) <= this.muteBtn.r + 6) { SoundFX.toggleMute(); SoundFX.playClick(); return true; }
           const hit = (r) => pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h;
-          if (hit(this.playBtn)) { SoundFX.playClick(); RoundManager.openLoadout(GameLoop.player, GameLoop.enemy); return true; }
+          if (hit(this.playBtn)) { SoundFX.playClick(); RoundManager.openWorldMap(GameLoop.player, GameLoop.enemy); return true; }
           if (hit(this.practiceBtn)) { SoundFX.playClick(); callbacks.onStartTraining(LoadoutUI.selectedWeapon, LoadoutUI.selectedArena); return true; }
-          if (hit(this.shopBtn)) { SoundFX.playClick(); callbacks.onOpenShop(); return true; }
+          if (hit(this.shopBtn)) { SoundFX.playClick(); callbacks.onOpenShop("MAIN_MENU"); return true; }
           if (hit(this.settingsBtn)) { SoundFX.playClick(); SettingsPanel.open(); return true; }
           return false;
         },
@@ -2623,7 +3353,7 @@
           ctx.fillStyle = "rgba(18, 10, 8, 0.84)"; ctx.beginPath(); ctx.roundRect(178, 22, 260, 32, 16); ctx.fill();
           ctx.strokeStyle = "rgba(214, 164, 66, 0.55)"; ctx.lineWidth = 1.4; ctx.stroke();
           ctx.fillStyle = Config.GOLD_LIGHT; ctx.font = "bold 12px Georgia, 'Times New Roman', serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText(`TIER ${EconomyStore.data.highestCleared}/4  •  BEST WAVE ${EconomyStore.data.bestSurvivalWave}`, 308, 38);
+          ctx.fillText(`TIER ${EconomyStore.data.highestCleared}/${TournamentConfig.length}  •  BEST WAVE ${EconomyStore.data.bestSurvivalWave}`, 308, 38);
 
           const fb = this.fullscreenBtn; ctx.fillStyle = "rgba(18, 10, 8, 0.84)"; ctx.beginPath(); ctx.arc(fb.x, fb.y, fb.r, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = FullscreenHelper.isFullscreen() ? Config.CYAN_GLOW : Config.GOLD_MID; ctx.lineWidth = 1.5; ctx.stroke();
@@ -2666,6 +3396,8 @@
           drawSec(this.practiceBtn, "PRACTICE DOJO", Config.CYAN_GLOW);
           drawSec(this.shopBtn, "SHOP");
           drawSec(this.settingsBtn, "SETTINGS");
+          ctx.fillStyle = "rgba(255, 225, 175, 0.52)"; ctx.font = "bold 12px Georgia, 'Times New Roman', serif"; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+          ctx.fillText("v1.0", Config.WIDTH - 22, Config.HEIGHT - 16);
           ctx.restore();
         },
       };
@@ -2955,6 +3687,319 @@
         },
       };
 
+      const WorldMapUI = {
+        selectedNode: "BOSS_FIGHT",
+        cacheCanvas: null, cacheCtx: null,
+        backBtn: { x: 24, y: 12, w: 128, h: 38 },
+        plusBtn: { x: 1218, y: 31, r: 17 },
+        fightBtn: { x: 978, y: 598, w: 226, h: 52 },
+        p2Btn: { x: 26, y: 658, w: 112, h: 36 },
+        practiceBtn: { x: 148, y: 658, w: 112, h: 36 },
+        settingsBtn: { x: 270, y: 658, w: 112, h: 36 },
+        nodes: [
+          { id: "DEATH_MATCH", label: "DEATH MATCH", x: 196, y: 320, r: 42 },
+          { id: "SURVIVAL", label: "SURVIVAL", x: 196, y: 492, r: 42 },
+          { id: "TOURNAMENT", label: "TOURNAMENT", x: 545, y: 385, r: 42 },
+          { id: "BOSS_FIGHT", label: "BOSS FIGHT", x: 654, y: 245, r: 44 },
+        ],
+        ensureCache() {
+          if (this.cacheCanvas) return;
+          const c = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(Config.WIDTH, Config.HEIGHT) : document.createElement("canvas");
+          c.width = Config.WIDTH; c.height = Config.HEIGHT;
+          const ctx = c.getContext("2d");
+          // Parchment base gradient
+          const pg = ctx.createRadialGradient(540, 360, 120, 560, 360, 820);
+          pg.addColorStop(0, "#e2caa0"); pg.addColorStop(0.55, "#cbb081"); pg.addColorStop(1, "#9a7748");
+          ctx.fillStyle = pg; ctx.fillRect(0, 0, Config.WIDTH, Config.HEIGHT);
+          // Subtle paper grain
+          for (let i = 0; i < 900; i++) {
+            ctx.fillStyle = i % 2 === 0 ? "rgba(70, 45, 20, 0.045)" : "rgba(255, 244, 215, 0.05)";
+            ctx.fillRect((i * 173) % Config.WIDTH, (i * 293) % Config.HEIGHT, 2 + (i % 3), 2);
+          }
+          // Layered ink-wash mountain ridges
+          const drawRidge = (pts, fill, stroke, snow = false) => {
+            ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(pts[0][0], 720);
+            for (const p of pts) ctx.lineTo(p[0], p[1]);
+            ctx.lineTo(pts[pts.length - 1][0], 720); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = stroke; ctx.lineWidth = 1.6; ctx.beginPath();
+            pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])); ctx.stroke();
+            if (snow) {
+              ctx.fillStyle = "rgba(248, 240, 224, 0.65)";
+              for (let i = 1; i < pts.length - 1; i += 2) {
+                const [px, py] = pts[i];
+                ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - 22, py + 24); ctx.lineTo(px + 20, py + 22); ctx.closePath(); ctx.fill();
+              }
+            }
+          };
+          drawRidge([[0, 230], [110, 145], [230, 215], [370, 130], [510, 225], [680, 115], [840, 210], [980, 165], [1050, 230]], "rgba(92, 74, 52, 0.28)", "rgba(55, 40, 25, 0.35)", true);
+          drawRidge([[0, 320], [160, 225], [330, 285], [470, 210], [610, 290], [790, 215], [960, 285]], "rgba(78, 62, 42, 0.34)", "rgba(48, 34, 20, 0.42)");
+          // Winding river
+          ctx.strokeStyle = "rgba(96, 124, 126, 0.42)"; ctx.lineWidth = 14; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(60, 645); ctx.bezierCurveTo(220, 560, 420, 595, 585, 515); ctx.bezierCurveTo(730, 445, 820, 535, 940, 505); ctx.stroke();
+          // Bottom-left stone fortress
+          ctx.fillStyle = "rgba(62, 48, 34, 0.68)"; ctx.strokeStyle = "rgba(35, 24, 14, 0.7)"; ctx.lineWidth = 1.5;
+          ctx.fillRect(58, 515, 112, 72); ctx.strokeRect(58, 515, 112, 72);
+          ctx.fillRect(42, 492, 34, 95); ctx.fillRect(156, 482, 38, 105);
+          ctx.beginPath(); ctx.moveTo(32, 494); ctx.lineTo(59, 472); ctx.lineTo(86, 494); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(146, 484); ctx.lineTo(175, 458); ctx.lineTo(204, 484); ctx.closePath(); ctx.fill();
+          // Stone wall curving toward river
+          ctx.strokeStyle = "rgba(52, 38, 26, 0.65)"; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(194, 555); ctx.quadraticCurveTo(320, 595, 450, 695); ctx.stroke();
+          // Pine clusters
+          ctx.fillStyle = "rgba(48, 56, 36, 0.55)";
+          [[90, 295], [125, 285], [275, 310], [720, 275], [755, 285], [815, 340], [340, 460]].forEach(([tx, ty]) => {
+            for (let k = 0; k < 3; k++) {
+              ctx.beginPath(); ctx.moveTo(tx + k * 14, ty - 18); ctx.lineTo(tx + k * 14 - 8, ty); ctx.lineTo(tx + k * 14 + 8, ty); ctx.closePath(); ctx.fill();
+            }
+          });
+          // Volcano near center
+          ctx.fillStyle = "rgba(58, 42, 28, 0.84)";
+          ctx.beginPath(); ctx.moveTo(435, 345); ctx.lineTo(502, 245); ctx.lineTo(538, 245); ctx.lineTo(605, 345); ctx.closePath(); ctx.fill();
+          const lg = ctx.createRadialGradient(520, 252, 2, 520, 252, 28);
+          lg.addColorStop(0, "#ff9d3b"); lg.addColorStop(0.5, "rgba(225, 65, 20, 0.7)"); lg.addColorStop(1, "rgba(225, 65, 20, 0)");
+          ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(520, 252, 28, 0, Math.PI * 2); ctx.fill();
+          // Edge vignette
+          const vg = ctx.createRadialGradient(640, 360, 420, 640, 360, 820);
+          vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(24, 12, 5, 0.48)");
+          ctx.fillStyle = vg; ctx.fillRect(0, 0, Config.WIDTH, Config.HEIGHT);
+          this.cacheCanvas = c; this.cacheCtx = ctx;
+        },
+        getNodeMeta() {
+          const d = EconomyStore.data;
+          if (this.selectedNode === "BOSS_FIGHT") {
+            const tier = Math.min(d.highestCleared, TournamentConfig.length - 1);
+            const opp = TournamentConfig[tier] || TournamentConfig[0];
+            return {
+              title: "BOSS FIGHT", arenaId: opp.arenaId,
+              stageText: `Stage ${tier + 1}/${TournamentConfig.length}`, pipsTotal: TournamentConfig.length, pipsLit: tier + 1,
+              diffLabel: opp.difficulty, diffRatio: (tier + 1) / TournamentConfig.length,
+              rewardText: `${opp.bounty || 250} Coins`,
+              subtitle: `${opp.name} • ${opp.title}`,
+            };
+          }
+          if (this.selectedNode === "TOURNAMENT") {
+            const st = d.tournamentStage || 0;
+            const arenas = ["sunset", "bamboo", "storm", "sunset"];
+            const diffs = ["Easy", "Normal", "Hard", "Hard"];
+            return {
+              title: "TOURNAMENT", arenaId: arenas[st],
+              stageText: `Stage ${st + 1}/4`, pipsTotal: 4, pipsLit: st + 1,
+              diffLabel: diffs[st], diffRatio: (st + 1) * 0.22,
+              rewardText: `${140 + st * 45} Coins`,
+              subtitle: "4-Stage Dojo Bracket",
+            };
+          }
+          if (this.selectedNode === "SURVIVAL") {
+            return {
+              title: "SURVIVAL", arenaId: "sunset",
+              stageText: `Best Wave: ${d.bestSurvivalWave}`, pipsTotal: 4, pipsLit: Math.min(4, Math.max(1, Math.ceil((d.bestSurvivalWave || 1) / 2))),
+              diffLabel: "Endless", diffRatio: 0.65,
+              rewardText: "50+ Coins / Wave",
+              subtitle: "30% HP Recovery Per Wave",
+            };
+          }
+          return {
+            title: "DEATH MATCH", arenaId: "storm",
+            stageText: `Wins: ${d.deathMatchWins}`, pipsTotal: 4, pipsLit: Math.min(4, (d.deathMatchWins % 4) + 1),
+            diffLabel: "Hard • No Block", diffRatio: 0.82,
+            rewardText: "2x Coins",
+            subtitle: "1 Round • High Crit • Sudden Death",
+          };
+        },
+        hitTest(pt, callbacks) {
+          const hit = (r) => pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h;
+          if (hit(this.backBtn)) { SoundFX.playClick(); callbacks.onOpenMainMenu(); return true; }
+          if (Math.hypot(pt.x - this.plusBtn.x, pt.y - this.plusBtn.y) <= this.plusBtn.r + 6) { SoundFX.playClick(); callbacks.onOpenShop("WORLD_MAP"); return true; }
+          if (hit(this.p2Btn)) {
+            SoundFX.playClick();
+            callbacks.onStartMatch({ mode: "2P", arenaId: "sunset", p1Weapon: EconomyStore.data.equippedWeapon || "katana", p2Weapon: LoadoutUI.selectedP2Weapon || "katana", difficulty: "NORMAL" });
+            return true;
+          }
+          if (hit(this.practiceBtn)) { SoundFX.playClick(); callbacks.onStartTraining(EconomyStore.data.equippedWeapon || "katana", "sunset"); return true; }
+          if (hit(this.settingsBtn)) { SoundFX.playClick(); SettingsPanel.open(); return true; }
+          for (const n of this.nodes) {
+            if (Math.hypot(pt.x - n.x, pt.y - n.y) <= n.r + 8) { this.selectedNode = n.id; SoundFX.playClick(); return true; }
+          }
+          if (hit(this.fightBtn)) {
+            SoundFX.playClick();
+            const wId = EconomyStore.data.equippedWeapon || "katana";
+            if (this.selectedNode === "BOSS_FIGHT") {
+              const tier = Math.min(EconomyStore.data.highestCleared, TournamentConfig.length - 1);
+              LadderUI.currentTier = tier;
+              callbacks.onStartTournamentTier(tier, tier === 0);
+            } else if (this.selectedNode === "TOURNAMENT") {
+              const st = EconomyStore.data.tournamentStage || 0;
+              const arenas = ["sunset", "bamboo", "storm", "sunset"];
+              const diffs = ["EASY", "NORMAL", "HARD", "HARD"];
+              callbacks.onStartMatch({ mode: "BRACKET", arenaId: arenas[st], p1Weapon: wId, p2Weapon: "katana", difficulty: diffs[st] });
+            } else if (this.selectedNode === "SURVIVAL") {
+              callbacks.onStartSurvival(wId);
+            } else {
+              callbacks.onStartMatch({ mode: "DEATH_MATCH", arenaId: "storm", p1Weapon: wId, p2Weapon: "katana", difficulty: "HARD" });
+            }
+            return true;
+          }
+          return false;
+        },
+        drawMiniArena(ctx, x, y, w, h, arenaId) {
+          ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 4); ctx.clip();
+          const g = ctx.createLinearGradient(x, y, x, y + h);
+          if (arenaId === "sunset") { g.addColorStop(0, "#4e1810"); g.addColorStop(0.65, "#d86b24"); g.addColorStop(1, "#1e0c08"); }
+          else if (arenaId === "bamboo") { g.addColorStop(0, "#0a162a"); g.addColorStop(0.7, "#1e4246"); g.addColorStop(1, "#0a1418"); }
+          else { g.addColorStop(0, "#101624"); g.addColorStop(0.7, "#28344c"); g.addColorStop(1, "#0c1018"); }
+          ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+          ctx.fillStyle = arenaId === "sunset" ? "#ffe38a" : "#e6f2ff";
+          ctx.beginPath(); ctx.arc(x + w * 0.34, y + h * 0.44, 18, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#0a080a";
+          ctx.fillRect(x, y + h * 0.78, w, h * 0.22);
+          ctx.beginPath(); ctx.moveTo(x + w * 0.65, y + h * 0.78); ctx.lineTo(x + w * 0.76, y + h * 0.34); ctx.lineTo(x + w * 0.87, y + h * 0.78); ctx.closePath(); ctx.fill();
+          ctx.restore();
+          ctx.strokeStyle = "#4a2c14"; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+        },
+        drawNodeIcon(ctx, id, x, y) {
+          ctx.save(); ctx.translate(x, y); ctx.fillStyle = "#180c06"; ctx.strokeStyle = "#180c06";
+          if (id === "TOURNAMENT") {
+            ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(14, -14); ctx.quadraticCurveTo(12, 4, 0, 8); ctx.quadraticCurveTo(-12, 4, -14, -14); ctx.fill();
+            ctx.fillRect(-3, 7, 6, 9); ctx.fillRect(-10, 15, 20, 4);
+          } else if (id === "SURVIVAL") {
+            ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-18, -12); ctx.lineTo(18, -12); ctx.moveTo(-13, -12); ctx.lineTo(-13, 16); ctx.moveTo(13, -12); ctx.lineTo(13, 16); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, 3, 10, 0, Math.PI * 2); ctx.fill();
+          } else if (id === "DEATH_MATCH") {
+            ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(-15, -14); ctx.lineTo(15, 14); ctx.moveTo(15, -14); ctx.lineTo(-15, 14); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, -3, 9, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(-5, 4, 10, 6);
+          } else {
+            ctx.beginPath(); ctx.arc(0, 2, 14, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(-10, -6); ctx.lineTo(-17, -21); ctx.lineTo(-3, -11); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(10, -6); ctx.lineTo(17, -21); ctx.lineTo(3, -11); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "#ff4433"; ctx.fillRect(-7, -1, 5, 3); ctx.fillRect(2, -1, 5, 3);
+          }
+          ctx.restore();
+        },
+        draw(ctx, time) {
+          this.ensureCache();
+          ctx.save();
+          ctx.drawImage(this.cacheCanvas, 0, 0);
+          // Animated volcano smoke puffs
+          for (let i = 0; i < 6; i++) {
+            const p = ((time * 0.28 + i * 0.17) % 1);
+            const sx = 520 - p * 48 + Math.sin(time * 1.8 + i) * 8;
+            const sy = 240 - p * 125;
+            ctx.fillStyle = `rgba(38, 28, 20, ${(1 - p) * 0.42})`;
+            ctx.beginPath(); ctx.arc(sx, sy, 10 + p * 24, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Top Dark Wood Status Bar
+          ctx.fillStyle = "#241108"; ctx.fillRect(0, 0, Config.WIDTH, 62);
+          ctx.fillStyle = "#4d2914"; ctx.fillRect(0, 60, Config.WIDTH, 2.5);
+          // BACK scroll button
+          const bb = this.backBtn;
+          ctx.fillStyle = "#d9bc8c"; ctx.beginPath(); ctx.roundRect(bb.x, bb.y, bb.w, bb.h, 4); ctx.fill();
+          ctx.strokeStyle = "#3a1e0d"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = "#3d1e0c"; ctx.fillRect(bb.x - 6, bb.y - 3, 10, bb.h + 6); ctx.fillRect(bb.x + bb.w - 4, bb.y - 3, 10, bb.h + 6);
+          ctx.fillStyle = "#1c0d04"; ctx.font = "bold 16px Georgia, 'Times New Roman', serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("BACK", bb.x + bb.w * 0.5, bb.y + bb.h * 0.5 + 1);
+
+          // Level Star + XP Bar
+          ctx.fillStyle = "#f2c65a"; ctx.font = "bold 18px Georgia, 'Times New Roman', serif"; ctx.textAlign = "left";
+          ctx.fillText(`★ Lv. ${EconomyStore.getLevel()}`, 190, 31);
+          ctx.fillStyle = "#140904"; ctx.fillRect(280, 25, 110, 12);
+          ctx.fillStyle = "#d99238"; ctx.fillRect(282, 27, 106 * Math.max(0.08, EconomyStore.getXpProgress()), 8);
+
+          // Stamina Bolt + Bar
+          ctx.fillStyle = "#f2c65a"; ctx.fillText("⚡", 420, 31);
+          ctx.fillStyle = "#140904"; ctx.fillRect(448, 25, 110, 12);
+          ctx.fillStyle = "#e6a442"; ctx.fillRect(450, 27, 106 * (EconomyStore.data.stamina || 1), 8);
+
+          // Coins + '+' Shop button
+          drawCoinBadge(ctx, 1020, 15);
+          const pb = this.plusBtn;
+          ctx.fillStyle = "#e6cb66"; ctx.beginPath(); ctx.arc(pb.x, pb.y, pb.r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#3a1e0d"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = "#1b0d04"; ctx.font = "bold 22px Georgia, 'Times New Roman', serif"; ctx.textAlign = "center";
+          ctx.fillText("+", pb.x, pb.y + 1);
+
+          // 4 Map Nodes
+          for (const n of this.nodes) {
+            const sel = this.selectedNode === n.id, isBoss = n.id === "BOSS_FIGHT";
+            const pulse = sel ? (0.7 + 0.3 * Math.sin(time * 4.5)) : 0;
+            if (sel) {
+              ctx.shadowColor = isBoss ? "#ff3838" : "#ffe078"; ctx.shadowBlur = 20 * pulse;
+            }
+            const ng = ctx.createRadialGradient(n.x, n.y - 6, 4, n.x, n.y, n.r);
+            ng.addColorStop(0, isBoss ? "#ffcf99" : "#fff1c2"); ng.addColorStop(1, isBoss ? "#d47d3b" : "#dfb96a");
+            ctx.fillStyle = ng; ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = sel ? (isBoss ? "#ff3838" : "#fff4b8") : "#4d2f14"; ctx.lineWidth = sel ? 3.5 : 2; ctx.stroke();
+            this.drawNodeIcon(ctx, n.id, n.x, n.y);
+            ctx.fillStyle = "#1b0c04"; ctx.font = "bold 16px Georgia, 'Times New Roman', serif";
+            ctx.fillText(n.label, n.x, n.y + n.r + 18);
+            if (isBoss && EconomyStore.data.highestCleared >= TournamentConfig.length) {
+              ctx.fillStyle = "#b82218"; ctx.font = "bold 12px Georgia, 'Times New Roman', serif";
+              ctx.fillText("★ CLEARED ★", n.x, n.y + n.r + 36);
+            }
+          }
+
+          // Bottom-left quick pills (2P LOCAL, PRACTICE, SETTINGS)
+          const drawPill = (b, label) => {
+            ctx.fillStyle = "rgba(28, 14, 8, 0.88)"; ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 6); ctx.fill();
+            ctx.strokeStyle = Config.GOLD_MID; ctx.lineWidth = 1.6; ctx.stroke();
+            ctx.fillStyle = Config.GOLD_LIGHT; ctx.font = "bold 12px Georgia, 'Times New Roman', serif";
+            ctx.fillText(label, b.x + b.w * 0.5, b.y + b.h * 0.5 + 1);
+          };
+          drawPill(this.p2Btn, "2P LOCAL"); drawPill(this.practiceBtn, "PRACTICE"); drawPill(this.settingsBtn, "SETTINGS");
+
+          // Right-Side Hanging Scroll Info Panel
+          const sx = 934, sy = 70, sw = 314, sh = 610;
+          ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(sx + 6, sy + 8, sw, sh);
+          const sg = ctx.createLinearGradient(sx, sy, sx + sw, sy);
+          sg.addColorStop(0, "#b8905a"); sg.addColorStop(0.5, "#dfc494"); sg.addColorStop(1, "#b48a54");
+          ctx.fillStyle = sg; ctx.fillRect(sx, sy, sw, sh);
+          ctx.strokeStyle = "#3a1e0d"; ctx.lineWidth = 2.5; ctx.strokeRect(sx, sy, sw, sh);
+          // Wooden scroll rods
+          ctx.fillStyle = "#3e1d0d"; ctx.fillRect(sx - 12, sy - 6, sw + 24, 14); ctx.fillRect(sx - 12, sy + sh - 8, sw + 24, 16);
+
+          const meta = this.getNodeMeta();
+          ctx.fillStyle = "#1c0d04"; ctx.font = "bold 26px Georgia, 'Times New Roman', serif";
+          ctx.fillText(meta.title, sx + sw * 0.5, sy + 44);
+          this.drawMiniArena(ctx, sx + 38, sy + 70, sw - 76, 118, meta.arenaId);
+          ctx.fillStyle = "#4d2c14"; ctx.font = "italic 12px Georgia, 'Times New Roman', serif";
+          ctx.fillText(meta.subtitle, sx + sw * 0.5, sy + 206);
+
+          ctx.fillStyle = "#1c0d04"; ctx.font = "bold 18px Georgia, 'Times New Roman', serif";
+          ctx.fillText(meta.stageText, sx + sw * 0.5, sy + 242);
+          for (let i = 0; i < meta.pipsTotal; i++) {
+            const gap = meta.pipsTotal > 4 ? 22 : 28, box = meta.pipsTotal > 4 ? 16 : 20;
+            const px = sx + sw * 0.5 - ((meta.pipsTotal - 1) * gap + box) * 0.5 + i * gap, py = sy + 260;
+            ctx.fillStyle = i < meta.pipsLit ? "#d94a1c" : "#3a2515";
+            ctx.fillRect(px, py, box, box); ctx.strokeStyle = "#1c0d04"; ctx.lineWidth = 1.5; ctx.strokeRect(px, py, box, box);
+          }
+
+          // Difficulty bar
+          const bx = sx + 48, by = sy + 344, bw = sw - 96;
+          ctx.fillStyle = "#2b160a"; ctx.beginPath(); ctx.roundRect(bx, by, bw, 10, 5); ctx.fill();
+          const dg = ctx.createLinearGradient(bx, by, bx + bw, by); dg.addColorStop(0, "#f2b844"); dg.addColorStop(1, "#d93220");
+          ctx.fillStyle = dg; ctx.beginPath(); ctx.roundRect(bx, by, bw * meta.diffRatio, 10, 5); ctx.fill();
+          ctx.fillStyle = "#e84a20"; ctx.beginPath(); ctx.arc(bx + bw * meta.diffRatio, by + 5, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#1c0d04"; ctx.font = "bold 16px Georgia, 'Times New Roman', serif";
+          ctx.fillText(meta.diffLabel, sx + sw * 0.5, by + 30);
+
+          // Coin reward
+          ctx.fillStyle = "#f2c65a"; ctx.beginPath(); ctx.arc(sx + 66, sy + 426, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#4d2c14"; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.fillStyle = "#1c0d04"; ctx.font = "bold 15px Georgia, 'Times New Roman', serif";
+          ctx.fillText(meta.rewardText, sx + sw * 0.5 + 16, sy + 427);
+
+          // FIGHT! button
+          const fb = this.fightBtn, fg = ctx.createLinearGradient(fb.x, fb.y, fb.x, fb.y + fb.h);
+          fg.addColorStop(0, "#fff2b2"); fg.addColorStop(1, "#d49a35");
+          ctx.fillStyle = fg; ctx.beginPath(); ctx.roundRect(fb.x, fb.y, fb.w, fb.h, 8); ctx.fill();
+          ctx.strokeStyle = "#5c3410"; ctx.lineWidth = 2.4; ctx.stroke();
+          ctx.fillStyle = "#1c0d04"; ctx.font = "bold 24px Georgia, 'Times New Roman', serif";
+          ctx.fillText("FIGHT!", fb.x + fb.w * 0.5, fb.y + fb.h * 0.5 + 1);
+          ctx.restore();
+        },
+      };
+
       const LoadoutUI = {
         selectedMode: "1P", selectedArena: "sunset", selectedWeapon: "unarmed", selectedP2Weapon: "katana", selectedDifficulty: "NORMAL",
         settingsBtn: { x: 52, y: 38, r: 20 }, fullscreenBtn: { x: 102, y: 38, r: 20 }, backBtn: { x: 310, y: 522, w: 105, h: 52 },
@@ -3002,7 +4047,7 @@
             }
           }
           else if (this.selectedMode === "2P") { for (const p2w of this.p2WeaponButtons) if (hit(p2w)) { this.selectedP2Weapon = p2w.id; SoundFX.playClick(); callbacks.onP2WeaponPreview(p2w.id); return true; } }
-          if (hit(this.shopBtn)) { SoundFX.playClick(); callbacks.onOpenShop(); return true; }
+          if (hit(this.shopBtn)) { SoundFX.playClick(); callbacks.onOpenShop("LOADOUT"); return true; }
           if (hit(this.playBtn)) {
             SoundFX.playClick();
             if (this.selectedMode === "TOURNAMENT") callbacks.onOpenLadder(this.selectedWeapon);
@@ -3182,17 +4227,17 @@
           [{ key: "Champion", text: "★ CHAMPION" }, { key: "FlawlessRound", text: "★ FLAWLESS ROUND" }, { key: "BossSlayer", text: "★ BOSS SLAYER" }].forEach((a, i) => { ctx.fillStyle = ach[a.key] ? Config.GOLD_LIGHT : "rgba(255, 255, 255, 0.25)"; ctx.fillText(a.text, 390 + i * 250, 126); });
           ctx.strokeStyle = "rgba(214, 164, 66, 0.45)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(210, 310); ctx.lineTo(1070, 310); ctx.stroke();
           TournamentConfig.forEach((opp, idx) => {
-            const cx = 210 + idx * 286, cy = 310, w = 230, h = 270, isC = idx === this.currentTier, isCl = idx < this.currentTier || idx < EconomyStore.data.highestCleared;
+            const cx = 165 + idx * 190, cy = 310, w = 176, h = 264, isC = idx === this.currentTier, isCl = idx < this.currentTier || idx < EconomyStore.data.highestCleared;
             ctx.fillStyle = isC ? "rgba(38, 18, 16, 0.96)" : "rgba(16, 10, 12, 0.88)"; ctx.beginPath(); ctx.roundRect(cx - w * 0.5, cy - h * 0.5, w, h, 10); ctx.fill();
             ctx.strokeStyle = isC ? opp.glowColor : isCl ? Config.GOLD_MID : "rgba(255,255,255,0.2)"; ctx.lineWidth = isC ? 3 : 1.5; ctx.stroke();
-            ctx.fillStyle = opp.glowColor; ctx.beginPath(); ctx.arc(cx, cy - 68, 34, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = Config.SILHOUETTE; ctx.beginPath(); ctx.arc(cx, cy - 70, 14, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(cx, cy - 42, 22, 14, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#ffffff"; ctx.font = "bold 17px Georgia, 'Times New Roman', serif"; ctx.fillText(opp.name, cx, cy - 12);
-            ctx.fillStyle = opp.glowColor; ctx.font = "bold 12px Georgia, 'Times New Roman', serif"; ctx.fillText(`MATCH ${opp.tier} • ${opp.difficulty}`, cx, cy + 12);
-            ctx.fillStyle = "rgba(255, 228, 185, 0.78)"; ctx.font = "12px Georgia, 'Times New Roman', serif"; ctx.fillText(ArenaConfig[opp.arenaId].name, cx, cy + 42); ctx.fillText(`Weapon: ${WeaponConfig[opp.weaponId].name}`, cx, cy + 62);
-            ctx.fillStyle = "rgba(255, 228, 185, 0.58)"; ctx.font = "italic 11px Georgia, 'Times New Roman', serif"; ctx.fillText(opp.trait, cx, cy + 88);
-            if (isC) { ctx.fillStyle = opp.glowColor; ctx.font = "bold 12px Georgia, 'Times New Roman', serif"; ctx.fillText("NEXT CHALLENGER", cx, cy + 116); }
-            else if (isCl) { ctx.fillStyle = Config.GOLD_LIGHT; ctx.font = "bold 12px Georgia, 'Times New Roman', serif"; ctx.fillText("✓ DEFEATED", cx, cy + 116); }
+            ctx.fillStyle = opp.glowColor; ctx.beginPath(); ctx.arc(cx, cy - 72, 28, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = Config.SILHOUETTE; ctx.beginPath(); ctx.arc(cx, cy - 74, 12, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(cx, cy - 50, 18, 12, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ffffff"; ctx.font = "bold 14px Georgia, 'Times New Roman', serif"; ctx.fillText(opp.name, cx, cy - 22);
+            ctx.fillStyle = opp.glowColor; ctx.font = "bold 11px Georgia, 'Times New Roman', serif"; ctx.fillText(`STAGE ${opp.tier} • ${opp.difficulty}`, cx, cy);
+            ctx.fillStyle = "rgba(255, 228, 185, 0.78)"; ctx.font = "11px Georgia, 'Times New Roman', serif"; ctx.fillText(ArenaConfig[opp.arenaId].name, cx, cy + 28); ctx.fillText(`${WeaponConfig[opp.weaponId].name}`, cx, cy + 48);
+            ctx.fillStyle = "rgba(255, 228, 185, 0.58)"; ctx.font = "italic 10px Georgia, 'Times New Roman', serif"; ctx.fillText(opp.title, cx, cy + 74);
+            if (isC) { ctx.fillStyle = opp.glowColor; ctx.font = "bold 11px Georgia, 'Times New Roman', serif"; ctx.fillText("NEXT GUARDIAN", cx, cy + 106); }
+            else if (isCl) { ctx.fillStyle = Config.GOLD_LIGHT; ctx.font = "bold 11px Georgia, 'Times New Roman', serif"; ctx.fillText("✓ DEFEATED", cx, cy + 106); }
           });
           const drawBtn = (b, l, pr) => { ctx.fillStyle = pr ? "rgba(56, 22, 14, 0.94)" : "rgba(24, 12, 10, 0.88)"; ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 8); ctx.fill(); ctx.strokeStyle = pr ? Config.GOLD_LIGHT : Config.GOLD_MID; ctx.lineWidth = pr ? 2.4 : 1.6; ctx.stroke(); ctx.fillStyle = Config.GOLD_LIGHT; ctx.font = "bold 20px Georgia, 'Times New Roman', serif"; ctx.fillText(l, b.x + b.w * 0.5, b.y + b.h * 0.5 + 1); };
           drawBtn(this.backBtn, "BACK", false); drawBtn(this.fightBtn, `FIGHT TIER ${this.currentTier + 1}`, true); ctx.restore();
@@ -3202,48 +4247,123 @@
       const RoundManager = {
         phase: "LOADING", roundNumber: 1, playerWins: 0, enemyWins: 0, timer: 1.8, roundClock: Config.ROUND_START_TIME,
         winnerLabel: "", koReason: "K.O.", gongPlayed: false, stats: { totalTime: 0, kos: 0, perfectRounds: 0 }, lastMatchCoins: 0,
+        awakenTimer: 0, awakenBoss: null,
         leftBtn: { x: Config.WIDTH * 0.5 - 220, y: 440, w: 205, h: 52 }, rightBtn: { x: Config.WIDTH * 0.5 + 15, y: 440, w: 205, h: 52 },
 
-        openMainMenu(player, enemy) { this.phase = "MAIN_MENU"; GameLoop.arenaId = "sunset"; this.roundNumber = 1; this.playerWins = 0; this.enemyWins = 0; player.energy = 0; enemy.energy = 0; player.resetForRound(); enemy.resetForRound(); Projectiles.clear(); Particles.clear(); Callouts.clear(); CombatSystem.reset(); ShadowEnergySystem.reset(); },
-        openLoadout(player, enemy) { this.phase = "LOADOUT"; this.roundNumber = 1; this.playerWins = 0; this.enemyWins = 0; player.energy = 0; enemy.energy = 0; player.resetForRound(); enemy.resetForRound(); Projectiles.clear(); Particles.clear(); Callouts.clear(); CombatSystem.reset(); ShadowEnergySystem.reset(); },
+        openMainMenu(player, enemy) {
+          this.phase = "MAIN_MENU"; this.awakenTimer = 0; this.awakenBoss = null; WeatherSystem.lightningAlpha = 0; GameLoop.arenaId = "sunset";
+          TrainingMode.showHitboxes = false; if (GameLoop.gameMode === "TRAINING") GameLoop.gameMode = "1P";
+          LoadoutUI.selectedWeapon = EconomyStore.data.equippedWeapon || "katana";
+          player.setWeapon(LoadoutUI.selectedWeapon);
+          this.roundNumber = 1; this.playerWins = 0; this.enemyWins = 0; player.energy = 0; enemy.energy = 0; player.resetForRound(); enemy.resetForRound(); Projectiles.clear(); FloorWaveSystem.clear(); SpikeHazardSystem.clear(); RicochetBulletSystem.clear(); Particles.clear(); Callouts.clear(); CombatSystem.reset(); ShadowEnergySystem.reset();
+        },
+        openLoadout(player, enemy) { this.openWorldMap(player, enemy); },
+        openWorldMap(player, enemy) {
+          this.phase = "WORLD_MAP"; this.awakenTimer = 0; this.awakenBoss = null; WeatherSystem.lightningAlpha = 0;
+          TrainingMode.showHitboxes = false; if (GameLoop.gameMode === "TRAINING") GameLoop.gameMode = "1P";
+          LoadoutUI.selectedWeapon = EconomyStore.data.equippedWeapon || "katana";
+          player.setWeapon(LoadoutUI.selectedWeapon);
+          this.roundNumber = 1; this.playerWins = 0; this.enemyWins = 0; player.energy = 0; enemy.energy = 0; player.resetForRound(); enemy.resetForRound(); Projectiles.clear(); FloorWaveSystem.clear(); SpikeHazardSystem.clear(); RicochetBulletSystem.clear(); Particles.clear(); Callouts.clear(); CombatSystem.reset(); ShadowEnergySystem.reset();
+        },
         openShop() { this.phase = "SHOP"; },
-        openLadder(player, enemy) { this.phase = "LADDER"; player.energy = 0; enemy.energy = 0; player.resetForRound(); enemy.resetForRound(); Projectiles.clear(); Particles.clear(); Callouts.clear(); CombatSystem.reset(); ShadowEnergySystem.reset(); },
-        startTraining(player, enemy) { this.phase = "FIGHTING"; this.roundClock = 99; player.energy = TrainingMode.infiniteEnergy ? 1.0 : 0; enemy.energy = 0; player.resetForRound(); enemy.resetForRound(); TrainingMode.reset(); FrameDataHUD.lastMove = null; Projectiles.clear(); Particles.clear(); Callouts.clear(); CombatSystem.reset(); ShadowEnergySystem.reset(); },
+        openLadder(player, enemy) { this.phase = "LADDER"; this.awakenTimer = 0; this.awakenBoss = null; player.energy = 0; enemy.energy = 0; player.resetForRound(); enemy.resetForRound(); Projectiles.clear(); FloorWaveSystem.clear(); SpikeHazardSystem.clear(); RicochetBulletSystem.clear(); Particles.clear(); Callouts.clear(); CombatSystem.reset(); ShadowEnergySystem.reset(); },
+        startTraining(player, enemy) { this.phase = "FIGHTING"; this.awakenTimer = 0; this.awakenBoss = null; this.roundClock = 99; player.energy = TrainingMode.infiniteEnergy ? 1.0 : 0; enemy.energy = 0; player.resetForRound(); enemy.resetForRound(); TrainingMode.reset(); FrameDataHUD.lastMove = null; Projectiles.clear(); FloorWaveSystem.clear(); SpikeHazardSystem.clear(); RicochetBulletSystem.clear(); Particles.clear(); Callouts.clear(); CombatSystem.reset(); ShadowEnergySystem.reset(); },
         resetMatch(player, enemy, resetStats = false, showStory = false) {
-          this.roundNumber = 1; this.playerWins = 0; this.enemyWins = 0; this.lastMatchCoins = 0;
+          this.roundNumber = 1; this.playerWins = 0; this.enemyWins = 0; this.lastMatchCoins = 0; this.awakenTimer = 0; this.awakenBoss = null; this.entranceTimer = 0;
           if (resetStats) { this.stats = { totalTime: 0, kos: 0, perfectRounds: 0 }; Callouts.maxComboThisRun = 0; }
           player.energy = 0; enemy.energy = 0;
           if (showStory && GameLoop.gameMode === "TOURNAMENT") {
             const opp = TournamentConfig[LadderUI.currentTier] || TournamentConfig[0];
             StoryOverlay.show(opp);
-            player.resetForRound(false); enemy.resetForRound(false); EnemyAI.reset(); Projectiles.clear(); Particles.clear(); Callouts.clear(); CombatSystem.reset(); ShadowEnergySystem.reset();
-            this.phase = "STORY_INTRO";
+            player.resetForRound(false); enemy.resetForRound(false); EnemyAI.reset(); Projectiles.clear(); FloorWaveSystem.clear(); SpikeHazardSystem.clear(); RicochetBulletSystem.clear(); Particles.clear(); Callouts.clear(); CombatSystem.reset(); ShadowEnergySystem.reset();
+            enemy.bossHidden = true; enemy.y = -180;
+            this.entranceTimer = 1.15; this.entranceDropped = false;
+            this.phase = "BOSS_ENTRANCE";
           } else {
             this.startRound(player, enemy);
           }
         },
-        startRound(player, enemy, preservePlayerHp = false) { this.phase = "ROUND_INTRO"; this.timer = 1.85; this.roundClock = Config.ROUND_START_TIME; this.winnerLabel = ""; this.koReason = "K.O."; this.gongPlayed = false; player.resetForRound(preservePlayerHp); enemy.resetForRound(false); EnemyAI.reset(); Projectiles.clear(); Particles.clear(); Callouts.clear(); CombatSystem.reset(); ShadowEnergySystem.reset(); },
+        startRound(player, enemy, preservePlayerHp = false) { this.phase = "ROUND_INTRO"; this.awakenTimer = 0; this.awakenBoss = null; this.timer = 1.85; this.roundClock = Config.ROUND_START_TIME; this.winnerLabel = ""; this.koReason = "K.O."; this.gongPlayed = false; player.resetForRound(preservePlayerHp); enemy.resetForRound(false); EnemyAI.reset(); Projectiles.clear(); FloorWaveSystem.clear(); SpikeHazardSystem.clear(); RicochetBulletSystem.clear(); Particles.clear(); Callouts.clear(); CombatSystem.reset(); ShadowEnergySystem.reset(); },
+        triggerBossAwaken(boss) {
+          boss.bossPhase = 2; boss.enraged = true; this.awakenTimer = 1.2; this.awakenBoss = boss;
+          ShadowEnergySystem.triggerSpecialFlash(true, 1.2);
+          Particles.allocRing(boss.x, boss.y - 85, 175, "rgba(255, 38, 38, 0.96)");
+          Particles.spawnHitImpact(boss.x, boss.y - 85, 1, false, true);
+          SoundFX.playBossAwaken();
+          Callouts.spawn(boss.x, boss.y - 170, "AWAKENED", "#ff3b3b", 28);
+          CombatSystem.triggerJuice(0.15, 11, 1);
+        },
+        triggerBossDesperation(boss) {
+          boss.bossPhase = 3; boss.desperation = true;
+          ShadowEnergySystem.triggerSpecialFlash(true, 1.0);
+          Particles.allocRing(boss.x, boss.y - 85, 195, "rgba(255, 32, 80, 0.98)");
+          Particles.spawnSmokePuff(boss.x, Config.GROUND_Y);
+          SoundFX.playBossAwaken();
+          Callouts.spawn(boss.x, boss.y - 170, "DESPERATION!", "#ff4575", 26);
+          CombatSystem.triggerJuice(0.12, 12, 1);
+        },
         triggerKO(winnerName) {
           if (this.phase !== "FIGHTING" || GameLoop.gameMode === "TRAINING") return;
-          this.phase = "KO_SLOWMO"; this.timer = Config.KO_SLOWMO_DURATION; this.koReason = "K.O."; SoundFX.playKO();
+          const isFinalBossWin = GameLoop.gameMode === "TOURNAMENT" && LadderUI.currentTier === TournamentConfig.length - 1 && winnerName === "YOU" && (this.playerWins + 1 >= this.getRoundsToWin());
+          this.phase = "KO_SLOWMO"; this.timer = isFinalBossWin ? 1.8 : Config.KO_SLOWMO_DURATION; this.koReason = "K.O."; SoundFX.playKO();
+          if (isFinalBossWin) {
+            Particles.spawnSmokePuff(GameLoop.enemy.x, Config.GROUND_Y);
+            for (let i = 0; i < 18; i++) Particles.spawnAuraEmber(GameLoop.enemy.x, GameLoop.enemy.y - 40, "#ff3838");
+          }
           if (winnerName === "YOU") { this.stats.kos++; if (GameLoop.player.hp >= 0.999) { this.stats.perfectRounds++; EconomyStore.recordFlawlessRound(); } }
           this.awardRoundWin(winnerName);
         },
         triggerTimeUp(player, enemy) { if (this.phase !== "FIGHTING" || GameLoop.gameMode === "TRAINING") return; this.phase = "ROUND_END"; this.timer = 2.0; this.koReason = "TIME UP"; SoundFX.playGong(); if (player.hp >= enemy.hp) this.awardRoundWin("YOU"); else this.awardRoundWin("SHADOW"); },
         awardRoundWin(winnerName) { if (winnerName === "YOU") { this.playerWins++; this.winnerLabel = GameLoop.gameMode === "2P" ? "P1 WINS" : "YOU WIN"; } else { this.enemyWins++; this.winnerLabel = GameLoop.gameMode === "2P" ? "P2 WINS" : `${GameLoop.enemy.name} WINS`; } },
+        getRoundsToWin() {
+          if (GameLoop.gameMode === "DEATH_MATCH") return 1;
+          if (GameLoop.gameMode === "TOURNAMENT" && LadderUI.currentTier === TournamentConfig.length - 1) return 3;
+          return Config.ROUNDS_TO_WIN;
+        },
         onMatchConcluded() {
           this.phase = "MATCH_END"; if (GameLoop.gameMode === "2P") return;
-          const playerWon = this.playerWins >= Config.ROUNDS_TO_WIN;
+          const playerWon = this.playerWins >= this.getRoundsToWin();
           const dCfg = DifficultyConfig[GameLoop.difficulty] || DifficultyConfig.NORMAL;
           let coins = this.playerWins * 30 + (playerWon ? 60 : 0) + (Callouts.maxComboThisRun >= 4 ? 25 : 0) + this.stats.perfectRounds * 40;
           coins = Math.round(coins * (dCfg.coinMult || 1.0));
           if (GameLoop.gameMode === "TOURNAMENT" && playerWon) coins += EconomyStore.recordTierClear(LadderUI.currentTier);
+          if (GameLoop.gameMode === "BRACKET" && playerWon) {
+            const stage = EconomyStore.data.tournamentStage || 0;
+            coins += 100 + stage * 45;
+            EconomyStore.data.tournamentStage = (stage + 1) % 4;
+          }
+          if (GameLoop.gameMode === "DEATH_MATCH") {
+            coins *= 2;
+            if (playerWon) EconomyStore.data.deathMatchWins = (EconomyStore.data.deathMatchWins || 0) + 1;
+          }
+          if (playerWon) EconomyStore.addXp(35); else EconomyStore.addXp(12);
           this.lastMatchCoins = coins; EconomyStore.addCoins(coins);
         },
         areControlsLocked() { return this.phase !== "FIGHTING"; },
-        getTimeScale() { return this.phase === "KO_SLOWMO" ? Config.KO_TIME_SCALE : 1.0; },
+        getTimeScale() {
+          if (this.phase !== "KO_SLOWMO") return 1.0;
+          return (GameLoop.gameMode === "TOURNAMENT" && LadderUI.currentTier === TournamentConfig.length - 1 && this.playerWins >= this.getRoundsToWin()) ? 0.35 : Config.KO_TIME_SCALE;
+        },
         update(dt, player, enemy) {
           if (this.phase === "SHOP") { ShopUI.update(dt); return; }
+          if (this.phase === "BOSS_ENTRANCE") {
+            this.entranceTimer -= dt;
+            if (!this.entranceDropped && this.entranceTimer <= 0.62) {
+              this.entranceDropped = true;
+              enemy.bossHidden = false; enemy.y = Config.GROUND_Y;
+              Particles.spawnSmokePuff(enemy.x, Config.GROUND_Y);
+              Particles.spawnDust(enemy.x, Config.GROUND_Y, 14);
+              Particles.allocRing(enemy.x, Config.GROUND_Y - 40, 145, "rgba(255, 42, 42, 0.85)");
+              SoundFX.playGong();
+            }
+            if (this.entranceTimer <= 0) this.phase = "STORY_INTRO";
+            return;
+          }
+          if (this.awakenTimer > 0) {
+            this.awakenTimer = Math.max(0, this.awakenTimer - dt);
+            if (this.awakenTimer <= 0) this.awakenBoss = null;
+            return;
+          }
           if (GameLoop.gameMode === "TRAINING") return;
           if (this.phase === "ROUND_INTRO") { this.timer -= dt; if (!this.gongPlayed && this.timer < 0.65) { this.gongPlayed = true; SoundFX.playGong(); } if (this.timer <= 0) this.phase = "FIGHTING"; }
           else if (this.phase === "FIGHTING") { this.roundClock = Math.max(0, this.roundClock - dt); this.stats.totalTime += dt; if (this.roundClock <= 0) this.triggerTimeUp(player, enemy); }
@@ -3253,7 +4373,7 @@
               if (GameLoop.gameMode === "SURVIVAL") {
                 if (enemy.hp <= 0) { const wc = 35 + SurvivalManager.wave * 15; SurvivalManager.coinsEarned += wc; EconomyStore.addCoins(wc); EconomyStore.recordSurvivalWave(SurvivalManager.wave); SurvivalManager.wave++; player.hp = Math.min(1.0, player.hp + (1.0 - player.hp) * 0.30); player.chipHp = player.hp; GameLoop.setupNextSurvivalWave(); }
                 else { EconomyStore.recordSurvivalWave(SurvivalManager.wave - 1); this.phase = "MATCH_END"; }
-              } else if (this.playerWins >= Config.ROUNDS_TO_WIN || this.enemyWins >= Config.ROUNDS_TO_WIN) this.onMatchConcluded();
+              } else if (this.playerWins >= this.getRoundsToWin() || this.enemyWins >= this.getRoundsToWin()) this.onMatchConcluded();
               else { this.phase = "ROUND_END"; this.timer = 1.65; }
             }
           } else if (this.phase === "ROUND_END") {
@@ -3262,7 +4382,7 @@
               if (GameLoop.gameMode === "SURVIVAL") {
                 if (this.playerWins > this.enemyWins) { const wc = 35 + SurvivalManager.wave * 15; SurvivalManager.coinsEarned += wc; EconomyStore.addCoins(wc); EconomyStore.recordSurvivalWave(SurvivalManager.wave); SurvivalManager.wave++; player.hp = Math.min(1.0, player.hp + (1.0 - player.hp) * 0.30); player.chipHp = player.hp; GameLoop.setupNextSurvivalWave(); }
                 else { EconomyStore.recordSurvivalWave(SurvivalManager.wave - 1); this.phase = "MATCH_END"; }
-              } else if (this.playerWins >= Config.ROUNDS_TO_WIN || this.enemyWins >= Config.ROUNDS_TO_WIN) this.onMatchConcluded();
+              } else if (this.playerWins >= this.getRoundsToWin() || this.enemyWins >= this.getRoundsToWin()) this.onMatchConcluded();
               else { this.roundNumber++; this.startRound(player, enemy); }
             }
           }
@@ -3270,6 +4390,7 @@
         drawOverlay(ctx) {
           if (this.phase === "LOADING") { LoadingScreen.draw(ctx, GameLoop.elapsed); return; }
           if (this.phase === "MAIN_MENU") { MainMenuUI.draw(ctx, GameLoop.elapsed); return; }
+          if (this.phase === "WORLD_MAP") { WorldMapUI.draw(ctx, GameLoop.elapsed); return; }
           if (this.phase === "LOADOUT") { LoadoutUI.draw(ctx); return; }
           if (this.phase === "SHOP") { ShopUI.draw(ctx); return; }
           if (this.phase === "LADDER") { LadderUI.draw(ctx); return; }
@@ -3298,28 +4419,30 @@
               if (opp) { ctx.font = "italic 14px Georgia, 'Times New Roman', serif"; ctx.fillStyle = "rgba(255, 228, 185, 0.8)"; ctx.fillText(pWon ? opp.tauntLose : opp.tauntWin, Config.WIDTH * 0.5, 386); }
               drawBtn(this.leftBtn, isCh ? "PLAY AGAIN" : pWon ? "NEXT OPPONENT" : "RETRY"); drawBtn(this.rightBtn, "LADDER");
             }
-            else { drawBtn(this.leftBtn, "REMATCH"); drawBtn(this.rightBtn, "LOADOUT"); }
+            else { drawBtn(this.leftBtn, "REMATCH"); drawBtn(this.rightBtn, "WORLD MAP"); }
           }
           ctx.restore();
         },
       };
 
       const PauseMenu = {
-        resumeBtn: { x: Config.WIDTH * 0.5 - 105, y: 312, w: 210, h: 44 }, restartBtn: { x: Config.WIDTH * 0.5 - 105, y: 368, w: 210, h: 44 },
-        settingsBtn: { x: Config.WIDTH * 0.5 - 105, y: 424, w: 210, h: 44 }, loadoutBtn: { x: Config.WIDTH * 0.5 - 105, y: 480, w: 210, h: 44 },
-        hitTest(pt, onR, onRs, onL) {
+        resumeBtn: { x: Config.WIDTH * 0.5 - 105, y: 300, w: 210, h: 42 }, restartBtn: { x: Config.WIDTH * 0.5 - 105, y: 352, w: 210, h: 42 },
+        settingsBtn: { x: Config.WIDTH * 0.5 - 105, y: 404, w: 210, h: 42 }, loadoutBtn: { x: Config.WIDTH * 0.5 - 105, y: 456, w: 210, h: 42 },
+        menuBtn: { x: Config.WIDTH * 0.5 - 105, y: 508, w: 210, h: 42 },
+        hitTest(pt, onR, onRs, onL, onM) {
           const hit = (b) => pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h;
           if (hit(this.resumeBtn)) { SoundFX.playClick(); onR(); return true; }
           if (hit(this.restartBtn)) { SoundFX.playClick(); onRs(); return true; }
           if (hit(this.settingsBtn)) { SoundFX.playClick(); SettingsPanel.open(); return true; }
           if (hit(this.loadoutBtn)) { SoundFX.playClick(); onL(); return true; }
+          if (hit(this.menuBtn) && onM) { SoundFX.playClick(); onM(); return true; }
           return false;
         },
         draw(ctx) {
           ctx.save(); ctx.fillStyle = "rgba(8, 3, 3, 0.65)"; ctx.fillRect(0, 0, Config.WIDTH, Config.HEIGHT);
-          ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 52px Georgia, 'Times New Roman', serif"; ctx.fillStyle = Config.GOLD_LIGHT; ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 14; ctx.fillText("PAUSED", Config.WIDTH * 0.5, 250);
+          ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 52px Georgia, 'Times New Roman', serif"; ctx.fillStyle = Config.GOLD_LIGHT; ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 14; ctx.fillText("PAUSED", Config.WIDTH * 0.5, 240);
           const db = (b, l) => { ctx.shadowBlur = 0; ctx.fillStyle = "rgba(28,12,8,0.9)"; ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 8); ctx.fill(); ctx.strokeStyle = Config.GOLD_MID; ctx.lineWidth = 2; ctx.stroke(); ctx.font = "bold 18px Georgia, 'Times New Roman', serif"; ctx.fillStyle = Config.GOLD_LIGHT; ctx.fillText(l, b.x + b.w * 0.5, b.y + b.h * 0.5 + 1); };
-          db(this.resumeBtn, "RESUME"); db(this.restartBtn, "RESTART"); db(this.settingsBtn, "SETTINGS"); db(this.loadoutBtn, "LOADOUT"); ctx.restore();
+          db(this.resumeBtn, "RESUME"); db(this.restartBtn, "RESTART"); db(this.settingsBtn, "SETTINGS"); db(this.loadoutBtn, "WORLD MAP"); db(this.menuBtn, "MAIN MENU"); ctx.restore();
         },
       };
 
@@ -3345,11 +4468,25 @@
           else if (headStyle === "kabuto" || headStyle === "horned") { ctx.beginPath(); ctx.moveTo(cx - 8, cy - 14); ctx.lineTo(cx - 18, cy - 28); ctx.lineTo(cx - 2, cy - 16); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(cx + 8, cy - 14); ctx.lineTo(cx + 18, cy - 28); ctx.lineTo(cx + 2, cy - 16); ctx.closePath(); ctx.fill(); }
           else { ctx.beginPath(); ctx.moveTo(cx - 12, cy - 8); ctx.lineTo(cx - 28, cy - 4); ctx.lineTo(cx - 24, cy + 3); ctx.closePath(); ctx.fill(); }
           ctx.fillStyle = glowColor; ctx.shadowColor = glowColor; ctx.shadowBlur = 8; ctx.beginPath(); ctx.ellipse(cx + (isLeft ? 1 : -1) * 5, cy - 4, 3.2, 1.5, isLeft ? -0.15 : 0.15, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          const isBossHud = !isLeft && GameLoop.gameMode === "TOURNAMENT";
+          if (isBossHud) {
+            ctx.save(); ctx.fillStyle = Config.GOLD_MID; ctx.strokeStyle = "#ff3838"; ctx.lineWidth = 1.5;
+            for (let i = 0; i < 10; i++) {
+              const a = (i / 10) * Math.PI * 2;
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(a - 0.14) * (r - 1), cy + Math.sin(a - 0.14) * (r - 1));
+              ctx.lineTo(cx + Math.cos(a) * (r + 11), cy + Math.sin(a) * (r + 11));
+              ctx.lineTo(cx + Math.cos(a + 0.14) * (r - 1), cy + Math.sin(a + 0.14) * (r - 1));
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+            ctx.restore();
+          }
           const rg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r); rg.addColorStop(0, Config.GOLD_LIGHT); rg.addColorStop(0.5, Config.GOLD_MID); rg.addColorStop(1, Config.GOLD_DARK);
-          ctx.strokeStyle = rg; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = isBossHud ? "#ff4438" : rg; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
           if (!["SURVIVAL", "TRAINING"].includes(GameLoop.gameMode)) {
-            for (let i = 0; i < Config.ROUNDS_TO_WIN; i++) {
-              const dx = cx + (i === 0 ? -11 : 11), dy = cy + r + 13, lit = i < wins; ctx.save(); ctx.translate(dx, dy); ctx.rotate(Math.PI / 4);
+            const totalDots = RoundManager.getRoundsToWin();
+            for (let i = 0; i < totalDots; i++) {
+              const dx = cx + (i - (totalDots - 1) * 0.5) * 18, dy = cy + r + 13, lit = i < wins; ctx.save(); ctx.translate(dx, dy); ctx.rotate(Math.PI / 4);
               if (lit) { ctx.fillStyle = glowColor; ctx.shadowColor = glowColor; ctx.shadowBlur = 8; } else ctx.fillStyle = "rgba(25, 10, 8, 0.75)";
               ctx.fillRect(-4.5, -4.5, 9, 9); ctx.shadowBlur = 0; ctx.strokeStyle = Config.GOLD_MID; ctx.lineWidth = 1.4; ctx.strokeRect(-4.5, -4.5, 9, 9); ctx.restore();
             }
@@ -3465,7 +4602,7 @@
               if (KeybindManager.handleKeyDown(k)) return;
               if (k === "escape" && TouchLayoutEditor.isOpen) { SoundFX.playClick(); TouchLayoutEditor.close(); return; }
               if (k === "escape" && SettingsPanel.isOpen) { SoundFX.playClick(); SettingsPanel.close(); return; }
-              if ((k === "escape" || k === "p") && !SettingsPanel.isOpen && !["MAIN_MENU", "LOADOUT", "LADDER", "SHOP"].includes(RoundManager.phase)) { SoundFX.playClick(); this.callbacks.onTogglePause(); return; }
+              if ((k === "escape" || k === "p") && !SettingsPanel.isOpen && !["MAIN_MENU", "WORLD_MAP", "LOADOUT", "LADDER", "SHOP"].includes(RoundManager.phase)) { SoundFX.playClick(); this.callbacks.onTogglePause(); return; }
               if (k === "m" && !SettingsPanel.isOpen) { SoundFX.toggleMute(); return; }
               if (k === "r" && GameLoop.gameMode === "TRAINING" && !this.callbacks.isLocked()) { SoundFX.playClick(); this.callbacks.onResetTrainingPositions(); return; }
               if (!this.callbacks.isLocked()) {
@@ -3481,6 +4618,7 @@
           });
           window.addEventListener("keyup", (e) => this.keys.delete(e.key.toLowerCase()));
           window.addEventListener("blur", () => this.clearAll());
+          canvas.addEventListener("contextmenu", (e) => { e.preventDefault(); this.clearAll(); });
           canvas.addEventListener("pointerdown", (e) => this.handlePointerDown(e));
           window.addEventListener("pointermove", (e) => this.handlePointerMove(e));
           window.addEventListener("pointerup", (e) => this.handlePointerUp(e));
@@ -3496,13 +4634,14 @@
           if (TouchLayoutEditor.isOpen) { TouchLayoutEditor.handlePointerDown(pt); return; }
           if (SettingsPanel.isOpen) { SettingsPanel.hitTest(pt, this.callbacks.onResetSavedData); return; }
           if (RoundManager.phase === "MAIN_MENU") { MainMenuUI.hitTest(pt, this.callbacks); return; }
+          if (RoundManager.phase === "WORLD_MAP") { WorldMapUI.hitTest(pt, this.callbacks); return; }
           if (RoundManager.phase === "LOADOUT") { LoadoutUI.hitTest(pt, this.callbacks); return; }
-          if (RoundManager.phase === "SHOP") { ShopUI.hitTest(pt, this.callbacks.onOpenLoadout, this.callbacks.onCosmeticChange); return; }
+          if (RoundManager.phase === "SHOP") { ShopUI.hitTest(pt, () => { if (ShopUI.returnTarget === "MAIN_MENU") this.callbacks.onOpenMainMenu(); else if (ShopUI.returnTarget === "WORLD_MAP") this.callbacks.onOpenLoadout(); else this.callbacks.onOpenLoadout(); }, this.callbacks.onCosmeticChange); return; }
           if (RoundManager.phase === "LADDER") { LadderUI.hitTest(pt, this.callbacks.onStartTournamentTier, this.callbacks.onOpenLoadout); return; }
           if (RoundManager.phase === "STORY_INTRO") { StoryOverlay.hitTest(pt, () => RoundManager.startRound(GameLoop.player, GameLoop.enemy)); return; }
           const mb = HUD.muteBtn; if (Math.hypot(pt.x - mb.x, pt.y - mb.y) <= mb.r + 8) { SoundFX.toggleMute(); SoundFX.playClick(); return; }
           const fb = HUD.fullscreenBtn; if (Math.hypot(pt.x - fb.x, pt.y - fb.y) <= fb.r + 8) { SoundFX.playClick(); FullscreenHelper.toggle(); return; }
-          if (this.callbacks.isPaused()) { PauseMenu.hitTest(pt, this.callbacks.onTogglePause, this.callbacks.onRestartMatch, this.callbacks.onOpenLoadout); return; }
+          if (this.callbacks.isPaused()) { PauseMenu.hitTest(pt, this.callbacks.onTogglePause, this.callbacks.onRestartMatch, this.callbacks.onOpenLoadout, this.callbacks.onOpenMainMenu); return; }
           if (GameLoop.gameMode === "TRAINING" && TrainingMode.hitTest(pt, this.callbacks.onResetTrainingPositions, this.callbacks)) return;
           if (RoundManager.phase === "MATCH_END") {
             const lb = RoundManager.leftBtn, rb = RoundManager.rightBtn, hL = pt.x >= lb.x && pt.x <= lb.x + lb.w && pt.y >= lb.y && pt.y <= lb.y + lb.h, hR = pt.x >= rb.x && pt.x <= rb.x + rb.w && pt.y >= rb.y && pt.y <= rb.y + rb.h;
@@ -3540,7 +4679,7 @@
           return { moveX: mx, jump: jp, down: dn };
         },
         draw(ctx, player, hintElapsed, time) {
-          if (["LOADING", "MAIN_MENU", "LOADOUT", "LADDER", "SHOP"].includes(RoundManager.phase)) return;
+          if (["LOADING", "MAIN_MENU", "WORLD_MAP", "LOADOUT", "LADDER", "SHOP"].includes(RoundManager.phase)) return;
           if (GameLoop.gameMode !== "2P") { this.drawJoystick(ctx); this.drawActionButtons(ctx, player, time); }
           if (GameLoop.gameMode !== "TRAINING" || !TrainingMode.showFrameData) this.drawKeyHint(ctx, hintElapsed);
         },
@@ -3604,7 +4743,13 @@
           this.punchBiasY = (impactY - this.y) * 0.10;
         },
         update(dt, player, enemy, phase) {
-          if (["LOADING", "MAIN_MENU", "LOADOUT", "LADDER", "SHOP"].includes(phase)) {
+          if (phase === "BOSS_ENTRANCE") {
+            this.targetX = enemy.x - 100; this.targetY = Config.HEIGHT * 0.5; this.targetZoom = 1.08;
+          } else if (RoundManager.awakenTimer > 0 && RoundManager.awakenBoss) {
+            this.targetX = RoundManager.awakenBoss.x;
+            this.targetY = RoundManager.awakenBoss.y - 80;
+            this.targetZoom = 1.25;
+          } else if (["LOADING", "MAIN_MENU", "WORLD_MAP", "LOADOUT", "LADDER", "SHOP"].includes(phase)) {
             this.targetX = Config.WIDTH * 0.5; this.targetY = Config.HEIGHT * 0.5; this.targetZoom = 1.0;
           } else {
             const dist = Math.abs(player.x - enemy.x);
@@ -3686,7 +4831,7 @@
               if (TrainingMode.infiniteEnergy) this.player.energy = 1.0;
               Projectiles.clear(); Particles.clear(); Callouts.clear();
             },
-            onOpenShop: () => { RoundManager.openShop(); },
+            onOpenShop: (from = "LOADOUT") => { ShopUI.returnTarget = from; RoundManager.openShop(); },
             onCosmeticChange: () => { this.player.setWeapon(LoadoutUI.selectedWeapon); this.player.syncPlayerCosmetics(); },
             onResetSavedData: () => { LoadoutUI.selectedWeapon = EconomyStore.data.equippedWeapon || "katana"; this.player.syncPlayerCosmetics(); this.player.setWeapon(LoadoutUI.selectedWeapon); },
             onOpenMainMenu: () => { this.isPaused = false; SoundFX.setPaused(false); this.enemy.applyBossTraits(BossTraits.getDefault()); RoundManager.openMainMenu(this.player, this.enemy); },
@@ -3711,7 +4856,7 @@
             onWeaponPreview: (weaponId) => { this.player.setWeapon(weaponId); },
             onP2WeaponPreview: (weaponId) => { this.enemy.setWeapon(weaponId); },
             onTogglePause: () => {
-              if (["LOADING", "MAIN_MENU", "MATCH_END", "LOADOUT", "LADDER", "SHOP"].includes(RoundManager.phase)) return;
+              if (["LOADING", "MAIN_MENU", "WORLD_MAP", "MATCH_END", "LOADOUT", "LADDER", "SHOP"].includes(RoundManager.phase)) return;
               this.isPaused = !this.isPaused; SoundFX.setPaused(this.isPaused);
               if (this.isPaused) Controls.clearInputs();
             },
@@ -3761,7 +4906,8 @@
           if (this.fpsTimer >= 0.5) { this.currentFps = Math.round(this.fpsFrames / this.fpsTimer); this.fpsFrames = 0; this.fpsTimer = 0; }
           if (RoundManager.phase === "LOADING") { this.elapsed += rawDt; LoadingScreen.update(rawDt); return; }
           Controls.gamepadState = GamepadInput.poll(Controls, Controls.callbacks);
-          Controls.update(rawDt); if (this.isPaused || SettingsPanel.isOpen || TouchLayoutEditor.isOpen) return;
+          Controls.update(rawDt); SoundFX.updateAmbience(rawDt, this.arenaId, this.isPaused);
+          if (this.isPaused || SettingsPanel.isOpen || TouchLayoutEditor.isOpen) return;
           RoundManager.update(rawDt, this.player, this.enemy);
           const dt = rawDt * RoundManager.getTimeScale();
           CombatSystem.updateJuice(rawDt); ShadowEnergySystem.update(rawDt);
@@ -3769,18 +4915,21 @@
           CameraSystem.update(rawDt, this.player, this.enemy, RoundManager.phase);
           if (this.gameMode === "TRAINING") TrainingMode.update(rawDt, this.player, this.enemy);
 
-          if (CombatSystem.hitstopTimer > 0) {
+          if (CombatSystem.hitstopTimer > 0 || RoundManager.awakenTimer > 0) {
             this.player.chipHp = MathUtil.damp(this.player.chipHp, this.player.hp, 4.5, rawDt);
             this.enemy.chipHp = MathUtil.damp(this.enemy.chipHp, this.enemy.hp, 4.5, rawDt);
             return;
           }
           this.elapsed += dt;
-          if (!["LOADING", "MAIN_MENU", "LOADOUT", "LADDER", "SHOP"].includes(RoundManager.phase)) this.hintElapsed += rawDt;
+          if (!["LOADING", "MAIN_MENU", "WORLD_MAP", "LOADOUT", "LADDER", "SHOP"].includes(RoundManager.phase)) this.hintElapsed += rawDt;
           const locked = RoundManager.areControlsLocked();
           const p1Input = Controls.consumePlayerInput(), p2Input = Controls.consumePlayer2Input();
           this.player.update(dt, this.elapsed, p1Input, this.enemy, locked, this.difficulty, false);
           this.enemy.update(dt, this.elapsed, p2Input, this.player, locked, this.difficulty, this.gameMode !== "2P");
           Projectiles.update(dt);
+          FloorWaveSystem.update(dt, this.player, this.enemy);
+          SpikeHazardSystem.update(dt, this.player, this.enemy);
+          RicochetBulletSystem.update(dt, this.player, this.enemy);
           if (RoundManager.phase === "FIGHTING") CombatSystem.update(this.player, this.enemy);
           this.resolvePushbox();
         },
@@ -3792,11 +4941,11 @@
           ShadowEnergySystem.drawAtmosphereOverlay(ctx);
           this.player.draw(ctx); this.enemy.draw(ctx);
           HitboxRenderer.draw(ctx, this.player, this.enemy);
-          Projectiles.draw(ctx); Particles.draw(ctx); Callouts.draw(ctx);
+          Projectiles.draw(ctx); FloorWaveSystem.draw(ctx); SpikeHazardSystem.draw(ctx); RicochetBulletSystem.draw(ctx); Particles.draw(ctx); Callouts.draw(ctx);
           Background.drawForeground(ctx, this.elapsed, this.arenaId);
           ctx.restore();
 
-          if (!["LOADING", "MAIN_MENU", "LOADOUT", "LADDER", "SHOP"].includes(RoundManager.phase)) {
+          if (!["LOADING", "MAIN_MENU", "WORLD_MAP", "LOADOUT", "LADDER", "SHOP"].includes(RoundManager.phase)) {
             HUD.draw(ctx, this.player, this.enemy, RoundManager.roundClock, this.isPaused, this.elapsed);
           }
           if (this.gameMode === "TRAINING" && RoundManager.phase === "FIGHTING") {
@@ -3809,9 +4958,9 @@
           SettingsPanel.draw(ctx);
           TouchLayoutEditor.draw(ctx);
           if (SettingsStore.data.showFps) {
-            ctx.save(); ctx.fillStyle = "rgba(10, 6, 6, 0.7)"; ctx.fillRect(10, 10, 68, 22);
-            ctx.fillStyle = Config.CYAN_GLOW; ctx.font = "bold 12px monospace"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-            ctx.fillText(`${this.currentFps} FPS`, 16, 21); ctx.restore();
+            ctx.save(); ctx.fillStyle = "rgba(10, 6, 6, 0.72)"; ctx.fillRect(10, 4, 62, 16);
+            ctx.fillStyle = Config.CYAN_GLOW; ctx.font = "bold 10px monospace"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+            ctx.fillText(`${this.currentFps} FPS`, 15, 12); ctx.restore();
           }
         },
 
@@ -3823,6 +4972,9 @@
       };
 
       GameLoop.init();
+      if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+        try { navigator.serviceWorker.register("./sw.js").catch(() => {}); } catch (_) {}
+      }
     })();
   </script>
 </body>
