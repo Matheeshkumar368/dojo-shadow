@@ -1719,8 +1719,9 @@
           this.walkCycle = 0; this.state = "idle"; this.stateTimer = 0; this.currentMove = null; this.movePhase = "windup";
           this.jumpStage = "none"; this.jumpStageTimer = 0;
           this.prevMoveX = 0; this.lastTapDir = 0; this.lastTapTime = -1; this.pivotTimer = 0; this.brakeTimer = 0; this.dashDir = 1;
-          this.hasHitThisSwing = false; this.secondDashReset = false; this.comboQueued = false; this.shurikenCooldown = 0;
+          this.hasHitThisSwing = false; this.wasBlockedThisSwing = false; this.secondDashReset = false; this.comboQueued = false; this.shurikenCooldown = 0;
           this.prevAtkTip = null; this.koBounced = false; this.airBounce = 0;
+          this.inputBuffer = []; this.parryWindowTimer = 0; this.wasHoldingBack = false; this.prevJumpHeld = false;
           this.rig.trailPoints = []; this.rig.afterimages = []; this.rig.currentPose = { ...(this.isSamurai ? Poses.idleSamurai : Poses.idle) };
           this.rig.resetChains(this.x, Config.GROUND_Y - 135); this.syncPlayerCosmetics();
           this.joints = this.rig.computeJoints(this.x, Config.GROUND_Y, this.facing, this.bossTraits.scale || 1.0, true);
@@ -1744,7 +1745,22 @@
           }
           if (!this.isSamurai && GameLoop.gameMode === "TRAINING") FrameDataHUD.recordMove(move, 0, true);
           this.state = "attack"; this.currentMove = move; this.movePhase = "windup"; this.stateTimer = move.windup;
-          this.hasHitThisSwing = false; this.secondDashReset = false; this.stormHits = 0; this.comboQueued = false; this.prevAtkTip = null; this.rig.trailPoints = []; return true;
+          this.hasHitThisSwing = false; this.wasBlockedThisSwing = false; this.secondDashReset = false; this.stormHits = 0; this.comboQueued = false; this.prevAtkTip = null; this.rig.trailPoints = []; return true;
+        }
+        queueBuffer(action, down, time) {
+          this.inputBuffer.push({ action, down: !!down, expiresAt: time + 0.12 });
+          if (this.inputBuffer.length > 6) this.inputBuffer.shift();
+        }
+        pruneBuffer(time) {
+          while (this.inputBuffer.length > 0 && this.inputBuffer[0].expiresAt < time) this.inputBuffer.shift();
+        }
+        consumeBuffer(allowed) {
+          for (let i = 0; i < this.inputBuffer.length; i++) {
+            if (allowed.includes(this.inputBuffer[i].action)) {
+              const item = this.inputBuffer[i]; this.inputBuffer.splice(i, 1); return item;
+            }
+          }
+          return null;
         }
         getBasicComboStarter(isDown = false) {
           if (this.weaponId === "blood_reaper") return isDown ? "reaperHeavy" : "reaperSlash1";
@@ -1785,6 +1801,12 @@
           const inTraining = GameLoop.gameMode === "TRAINING";
 
           if (GuardSystem.canBlock(this, !!isLow, !!breaksBlock)) {
+            if (this.parryWindowTimer > 0) {
+              this.parryWindowTimer = 0; this.blocking = true; this.state = "blockstun"; this.stateTimer = 0.06;
+              this.vx = hitDir * knockback * 0.2; this.currentMove = null;
+              ShadowEnergySystem.grantEnergy(this, 0.22);
+              return { blocked: true, parried: true, hit: true, lethal: false, actualDmg: 0 };
+            }
             const chip = scaledDmg * (mods ? mods.chipRatio : 0.25);
             this.hp = Math.max(inTraining ? 0.05 : 0, this.hp - chip);
             ShadowEnergySystem.grantEnergy(this, 0.10);
@@ -1792,8 +1814,8 @@
             this.vx = hitDir * knockback * (isHeavy ? 0.62 : 0.42);
             this.currentMove = null; this.blocking = true;
             if (inTraining && TrainingMode.dummyBehavior === "COUNTER" && this.isSamurai) TrainingMode.counterQueued = true;
-            if (!inTraining && this.hp <= 0) { this.triggerKO(hitDir); return { blocked: true, hit: true, lethal: true, actualDmg: chip }; }
-            return { blocked: true, hit: true, lethal: false, actualDmg: chip };
+            if (!inTraining && this.hp <= 0) { this.triggerKO(hitDir); return { blocked: true, parried: false, hit: true, lethal: true, actualDmg: chip }; }
+            return { blocked: true, parried: false, hit: true, lethal: false, actualDmg: chip };
           }
 
           this.hp = Math.max(inTraining ? 0.05 : 0, this.hp - scaledDmg);
@@ -1832,6 +1854,8 @@
           }
           if (this.pivotTimer > 0) this.pivotTimer = Math.max(0, this.pivotTimer - dt);
           if (this.brakeTimer > 0) this.brakeTimer = Math.max(0, this.brakeTimer - dt);
+          if (this.parryWindowTimer > 0) this.parryWindowTimer = Math.max(0, this.parryWindowTimer - dt);
+          this.pruneBuffer(time);
 
           let activeInput = manualInput;
           if (useAI && !controlsLocked && opponent && this.state !== "ko") {
@@ -1840,15 +1864,35 @@
           }
 
           if (activeInput && !useAI && !controlsLocked) {
+            const holdingBack = (activeInput.moveX || 0) * this.facing < 0;
+            if (holdingBack && !this.wasHoldingBack) this.parryWindowTimer = 0.13;
+            this.wasHoldingBack = holdingBack;
+
+            if (activeInput.special) this.queueBuffer("special", activeInput.down, time);
+            if (activeInput.punch) this.queueBuffer("punch", activeInput.down, time);
+            if (activeInput.kick) this.queueBuffer("kick", activeInput.down, time);
+            if (activeInput.shuriken) this.queueBuffer("shuriken", activeInput.down, time);
+            if (activeInput.jump && !this.prevJumpHeld) this.queueBuffer("jump", activeInput.down, time);
+            this.prevJumpHeld = !!activeInput.jump;
+
             if (this.state === "idle" && this.jumpStage !== "prep") {
-              if (activeInput.special && this.energy >= 1.0) this.startAttack((WEAPON_CATALOG[this.weaponId] && WEAPON_CATALOG[this.weaponId].specialId) || "shadowSpecial");
-              else if (activeInput.punch) {
-                if (!this.grounded) this.startAttack("airSlash");
-                else this.startAttack(this.getBasicComboStarter(!!activeInput.down));
+              const buf = this.consumeBuffer(["special", "punch", "kick", "shuriken"]);
+              if (buf) {
+                if (buf.action === "special" && this.energy >= 1.0) this.startAttack((WEAPON_CATALOG[this.weaponId] && WEAPON_CATALOG[this.weaponId].specialId) || "shadowSpecial");
+                else if (buf.action === "punch") {
+                  if (!this.grounded) this.startAttack("airSlash");
+                  else this.startAttack(this.getBasicComboStarter(buf.down));
+                } else if (buf.action === "kick") {
+                  if (!this.grounded) this.startAttack("jumpKick");
+                  else if (buf.down) this.startAttack("sweep");
+                  else this.startAttack("kick");
+                } else if (buf.action === "shuriken" && this.shurikenCooldown <= 0) {
+                  this.shurikenCooldown = Config.SHURIKEN_COOLDOWN; this.startAttack("shuriken");
+                }
               }
-              else if (activeInput.kick) { if (!this.grounded) this.startAttack("jumpKick"); else if (activeInput.down) this.startAttack("sweep"); else this.startAttack("kick"); }
-              else if (activeInput.shuriken && this.shurikenCooldown <= 0) { this.shurikenCooldown = Config.SHURIKEN_COOLDOWN; this.startAttack("shuriken"); }
             } else if (this.state === "attack" && this.currentMove && this.currentMove.nextCombo && activeInput.punch) this.comboQueued = true;
+          } else if (!useAI) {
+            this.wasHoldingBack = false; this.prevJumpHeld = false;
           }
 
           let moveX = 0; this.crouching = false; this.blocking = false; this.autoGuardReady = false;
@@ -1886,7 +1930,22 @@
               }
             } else if (this.movePhase === "recovery") {
               targetPose = !this.grounded ? Poses.jumpFall : idlePose; poseSpeed = 14; easeMode = "quad"; if (this.grounded) this.vx *= Math.exp(-10 * dt);
-              if (this.stateTimer <= 0) { if (this.comboQueued && m.nextCombo) this.startAttack(m.nextCombo); else { this.state = "idle"; this.currentMove = null; } }
+              const cancelOpen = !this.wasBlockedThisSwing && this.stateTimer <= m.recovery * 0.55;
+              if (cancelOpen && !useAI && !controlsLocked) {
+                const chainable = ["jab", "cross", "weaponSlash1", "weaponSlash2", "reaperSlash1", "reaperSlash2", "spearThrust1", "spearThrust2"].includes(m.name);
+                const launcher = this.hasHitThisSwing && ["uppercut", "weaponSlash2", "reaperSlash2"].includes(m.name);
+                const buf = this.consumeBuffer(launcher ? ["punch", "kick", "jump"] : chainable ? ["punch", "kick"] : ["punch"]);
+                if (buf) {
+                  if (buf.action === "punch" && m.nextCombo) { this.startAttack(m.nextCombo); }
+                  else if (buf.action === "kick" && chainable) { this.startAttack(buf.down ? "sweep" : "kick"); }
+                  else if (buf.action === "jump" && launcher && this.grounded) {
+                    this.state = "idle"; this.currentMove = null; this.vy = Config.JUMP_VELOCITY; this.grounded = false; this.jumpStage = "takeoff"; this.jumpStageTimer = 0.07;
+                  }
+                }
+              }
+              if (this.state === "attack" && this.stateTimer <= 0) {
+                if (this.comboQueued && m.nextCombo) this.startAttack(m.nextCombo); else { this.state = "idle"; this.currentMove = null; }
+              }
             }
           } else if (this.state === "hitstun") { addBreathing = false; this.jumpStage = "none"; targetPose = Poses.hitstun; poseSpeed = 24; easeMode = "snap"; this.vx *= Math.exp(-10 * dt); this.stateTimer -= dt; if (this.stateTimer <= 0) this.state = "idle"; }
           else if (this.state === "airstun") { addBreathing = false; this.jumpStage = "none"; targetPose = Poses.hitstun; poseSpeed = 18; this.vx *= Math.exp(-2.5 * dt); }
@@ -2098,11 +2157,23 @@
               isHeavy: heavy, isLaunch: !!m.isBloodStorm || m.name === "jumpKick", hitDir,
             });
             if (result.hit) {
+              if (result.parried) {
+                attacker.wasBlockedThisSwing = true;
+                SoundFX.playDeflect();
+                Particles.allocRing(hitbox.x, hitbox.y, 92, "rgba(255, 245, 175, 0.98)");
+                Particles.spawnHitImpact(hitbox.x, hitbox.y, hitDir, false, true);
+                Callouts.spawn(hitbox.x, hitbox.y - 30, "PARRY!", "#fff2a8", 21);
+                attacker.state = "hitstun"; attacker.stateTimer = 0.34; attacker.currentMove = null; attacker.vx = -hitDir * 240;
+                CameraSystem.triggerHitPunch(hitbox.x, hitbox.y, 0.045, 0.18);
+                this.triggerJuice(0.10, 8.5, hitDir);
+                return;
+              }
               if (!m.isShadowSpecial) ShadowEnergySystem.grantEnergy(attacker, result.blocked ? 0.08 : 0.18);
               const isBlade = m.joint === "katana" || (m.usesWeapon && attacker.weaponId !== "unarmed");
               SoundFX.playHit({ isBlade, heavy: heavy || result.lethal, blocked: result.blocked });
               Particles.spawnHitImpact(hitbox.x, hitbox.y, hitDir, result.blocked, heavy || result.lethal);
               if (result.blocked) {
+                attacker.wasBlockedThisSwing = true;
                 Callouts.spawn(hitbox.x, hitbox.y - 24, "BLOCKED", "#8cf4ff", 15);
                 if (heavy && Math.abs(attacker.x - defender.x) < 135) attacker.vx = -hitDir * 115;
               } else {
