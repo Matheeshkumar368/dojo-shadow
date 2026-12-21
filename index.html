@@ -656,12 +656,18 @@
           WeatherSystem.update(dt, time, arenaId);
           if (arenaId === "sunset") for (const b of this.birds) { b.x += b.speed * dt; if (b.speed > 0 && b.x > Config.WIDTH + 40) b.x = -40; if (b.speed < 0 && b.x < -40) b.x = Config.WIDTH + 40; }
         },
-        draw(ctx, time, arenaId) {
+        draw(ctx, time, arenaId, camOffsetX = 0) {
           this.ensureCache(arenaId);
-          ctx.drawImage(this.cacheCanvas, 0, 0, Config.WIDTH, Config.HEIGHT);
+          // Overscan sky & floor fills so zoom < 1.0 + max pan never exposes blank borders
+          ctx.fillStyle = arenaId === "bamboo" ? "#050917" : arenaId === "storm" ? "#080912" : "#2b0907";
+          ctx.fillRect(-400, -220, Config.WIDTH + 800, 240);
+          ctx.fillStyle = arenaId === "bamboo" ? "#060a0e" : arenaId === "storm" ? "#07080e" : "#0b0404";
+          ctx.fillRect(-400, Config.HEIGHT - 4, Config.WIDTH + 800, 240);
+          const bgParallax = -camOffsetX * 0.45;
+          ctx.drawImage(this.cacheCanvas, bgParallax - 280, 0, Config.WIDTH + 560, Config.HEIGHT);
           if (arenaId === "bamboo") this.drawBambooDynamic(ctx, time);
           else if (arenaId === "storm") this.drawStormDynamic(ctx, time);
-          else this.drawSunsetDynamic(ctx, time);
+          else this.drawSunsetDynamic(ctx, time, camOffsetX * 0.75);
           WeatherSystem.draw(ctx, time, arenaId);
         },
         drawForeground(ctx, time, arenaId) {
@@ -674,8 +680,8 @@
           this.drawPagoda(ctx, 995, 456, 0.72, false); this.drawBalconyRailing(ctx);
           this.drawArenaFloor(ctx, "#1c0a07", "#150706", "#0b0404", "rgba(255, 168, 56, 0.24)", "rgba(255, 190, 90, 0.32)");
         },
-        drawSunsetDynamic(ctx, time) {
-          const sunX = Config.WIDTH * 0.5, sunY = 392, pulse = Math.sin(time * 0.9) * 0.08;
+        drawSunsetDynamic(ctx, time, sunShiftX = 0) {
+          const sunX = Config.WIDTH * 0.5 + sunShiftX, sunY = 392, pulse = Math.sin(time * 0.9) * 0.08;
           ctx.save(); ctx.globalAlpha = 0.22 + pulse;
           const g = ctx.createRadialGradient(sunX, sunY, 120, sunX, sunY, 370);
           g.addColorStop(0, "rgba(255, 240, 180, 0.45)"); g.addColorStop(1, "rgba(235, 90, 20, 0)");
@@ -2066,6 +2072,7 @@
             Callouts.spawn(mx, my - 28, "CLASH!", "#fff2a8", 19);
             player.vx = -player.facing * 260; enemy.vx = -enemy.facing * 260;
             this.triggerJuice(0.11, 8.5, 1);
+            CameraSystem.triggerHitPunch(mx, my, 0.045, 0.18);
             return true;
           }
           return false;
@@ -2107,6 +2114,7 @@
               }
               if (attacker === GameLoop.player && GameLoop.gameMode === "TRAINING") FrameDataHUD.recordMove(m, result.actualDmg, result.blocked);
               if (result.lethal && (attacker.weaponId === "blood_reaper" || m.isBloodStorm)) ShadowEnergySystem.triggerSpecialFlash(true);
+              if (heavy || m.isShadowSpecial || isCrit) CameraSystem.triggerHitPunch(hitbox.x, hitbox.y, m.isShadowSpecial ? 0.05 : 0.04, 0.18);
               this.triggerJuice(result.lethal ? 0.12 : result.blocked ? m.hitstop * 0.65 : m.hitstop, result.lethal ? 14 : result.blocked ? m.shake * 0.55 : m.shake, hitDir);
               if (result.lethal) RoundManager.triggerKO(attacker === GameLoop.player ? "YOU" : "SHADOW");
             }
@@ -3321,6 +3329,70 @@
         drawKickIcon(ctx) { ctx.rotate(-0.35); ctx.beginPath(); ctx.roundRect(-13, -12, 8, 16, 3); ctx.roundRect(-12, 1, 24, 9, 4.5); ctx.fill(); },
       };
 
+      const CameraSystem = {
+        x: Config.WIDTH * 0.5, y: Config.HEIGHT * 0.5, zoom: 1.0,
+        targetX: Config.WIDTH * 0.5, targetY: Config.HEIGHT * 0.5, targetZoom: 1.0,
+        punchTimer: 0, punchDuration: 0.18, punchZoom: 0, punchBiasX: 0, punchBiasY: 0,
+
+        reset() {
+          this.x = this.targetX = Config.WIDTH * 0.5;
+          this.y = this.targetY = Config.HEIGHT * 0.5;
+          this.zoom = this.targetZoom = 1.0;
+          this.punchTimer = 0; this.punchZoom = 0; this.punchBiasX = 0; this.punchBiasY = 0;
+        },
+        triggerHitPunch(impactX, impactY, zoomDelta = 0.04, duration = 0.18) {
+          this.punchTimer = duration; this.punchDuration = duration; this.punchZoom = zoomDelta;
+          this.punchBiasX = (impactX - this.x) * 0.14;
+          this.punchBiasY = (impactY - this.y) * 0.10;
+        },
+        update(dt, player, enemy, phase) {
+          if (["LOADING", "MAIN_MENU", "LOADOUT", "LADDER", "SHOP"].includes(phase)) {
+            this.targetX = Config.WIDTH * 0.5; this.targetY = Config.HEIGHT * 0.5; this.targetZoom = 1.0;
+          } else {
+            const dist = Math.abs(player.x - enemy.x);
+            const minY = Math.min(player.y, enemy.y);
+            const jumpLift = Math.max(0, Config.GROUND_Y - minY);
+            const midX = (player.x + enemy.x) * 0.5;
+            const midY = Config.HEIGHT * 0.5 - jumpLift * 0.36;
+
+            if (phase === "KO_SLOWMO") {
+              this.targetZoom = 1.22;
+            } else {
+              // Close duel -> ~1.18x, Mid -> ~1.0x, Far/High jump -> ~0.88x
+              const distT = MathUtil.clamp((dist - 170) / 760, 0, 1);
+              const airT = MathUtil.clamp(jumpLift / 220, 0, 1);
+              const baseZoom = MathUtil.lerp(1.18, 0.90, distT);
+              this.targetZoom = MathUtil.clamp(baseZoom - airT * 0.12, 0.88, 1.18);
+            }
+            this.targetX = midX;
+            this.targetY = midY;
+          }
+
+          if (this.punchTimer > 0) this.punchTimer = Math.max(0, this.punchTimer - dt);
+          const pt = this.punchDuration > 0 ? (this.punchTimer / this.punchDuration) : 0;
+          const activeZoomTarget = MathUtil.clamp(this.targetZoom + this.punchZoom * pt, 0.88, 1.26);
+
+          this.zoom = MathUtil.damp(this.zoom, activeZoomTarget, 7.2, dt);
+          this.x = MathUtil.damp(this.x, this.targetX + this.punchBiasX * pt, 8.2, dt);
+          this.y = MathUtil.damp(this.y, this.targetY + this.punchBiasY * pt, 8.2, dt);
+
+          // Hard edge clamping with overscan margin when zoomed out (< 1.0)
+          const halfW = (Config.WIDTH * 0.5) / this.zoom;
+          const halfH = (Config.HEIGHT * 0.5) / this.zoom;
+          const bleedX = this.zoom < 1.0 ? 95 : 0;
+          const bleedY = this.zoom < 1.0 ? 60 : 0;
+          const minX = halfW - bleedX, maxX = Config.WIDTH - halfW + bleedX;
+          const minY = halfH - bleedY, maxY = Config.HEIGHT - halfH + bleedY;
+          this.x = minX <= maxX ? MathUtil.clamp(this.x, minX, maxX) : Config.WIDTH * 0.5;
+          this.y = minY <= maxY ? MathUtil.clamp(this.y, minY, maxY) : Config.HEIGHT * 0.5;
+        },
+        applyTransform(ctx, shakeX, shakeY) {
+          ctx.translate(Config.WIDTH * 0.5 + shakeX, Config.HEIGHT * 0.5 + shakeY);
+          ctx.scale(this.zoom, this.zoom);
+          ctx.translate(-this.x, -this.y);
+        },
+      };
+
       const GameLoop = {
         canvas: null, ctx: null, player: null, enemy: null,
         gameMode: "1P", arenaId: "sunset", difficulty: "NORMAL",
@@ -3436,6 +3508,7 @@
           const dt = rawDt * RoundManager.getTimeScale();
           CombatSystem.updateJuice(rawDt); ShadowEnergySystem.update(rawDt);
           Callouts.update(rawDt); Particles.update(dt); Background.update(dt, this.elapsed, this.arenaId);
+          CameraSystem.update(rawDt, this.player, this.enemy, RoundManager.phase);
           if (this.gameMode === "TRAINING") TrainingMode.update(rawDt, this.player, this.enemy);
 
           if (CombatSystem.hitstopTimer > 0) {
@@ -3456,8 +3529,8 @@
 
         render() {
           const ctx = this.ctx; ctx.clearRect(0, 0, Config.WIDTH, Config.HEIGHT);
-          ctx.save(); ctx.translate(CombatSystem.shakeX, CombatSystem.shakeY);
-          Background.draw(ctx, this.elapsed, this.arenaId);
+          ctx.save(); CameraSystem.applyTransform(ctx, CombatSystem.shakeX, CombatSystem.shakeY);
+          Background.draw(ctx, this.elapsed, this.arenaId, CameraSystem.x - Config.WIDTH * 0.5);
           ShadowEnergySystem.drawAtmosphereOverlay(ctx);
           this.player.draw(ctx); this.enemy.draw(ctx);
           HitboxRenderer.draw(ctx, this.player, this.enemy);
