@@ -1009,6 +1009,7 @@
               n.vy += (g + wy) * dt;
               n.vx *= 0.89; n.vy *= 0.89;
               n.x += n.vx * dt; n.y += n.vy * dt;
+              if (n.y > Config.GROUND_Y - 2) { n.y = Config.GROUND_Y - 2; n.vy *= -0.15; n.vx *= 0.72; }
               const dx = n.x - pr.x, dy = n.y - pr.y, d = Math.hypot(dx, dy) || 0.001, df = (d - n.len) / d;
               n.x -= dx * df; n.y -= dy * df;
             }
@@ -1502,18 +1503,26 @@
       };
 
       const HitboxRenderer = {
+        drawCapsule(ctx, x1, y1, x2, y2, r, fill, stroke) {
+          const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 0.001, ang = Math.atan2(dy, dx);
+          ctx.save(); ctx.translate(x1, y1); ctx.rotate(ang);
+          ctx.beginPath();
+          ctx.arc(0, 0, r, Math.PI * 0.5, Math.PI * 1.5);
+          ctx.arc(len, 0, r, -Math.PI * 0.5, Math.PI * 0.5);
+          ctx.closePath();
+          ctx.fillStyle = fill; ctx.fill();
+          ctx.strokeStyle = stroke; ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.restore();
+        },
         draw(ctx, player, enemy) {
           if (GameLoop.gameMode !== "TRAINING" || !TrainingMode.showHitboxes) return;
           ctx.save();
 
           for (const f of [player, enemy]) {
-            // Hurtbox (Green)
-            const hb = f.getHurtbox();
-            ctx.fillStyle = "rgba(60, 255, 120, 0.14)";
-            ctx.strokeStyle = "rgba(60, 255, 120, 0.85)";
-            ctx.lineWidth = 1.8;
-            ctx.fillRect(hb.left, hb.top, hb.right - hb.left, hb.bottom - hb.top);
-            ctx.strokeRect(hb.left, hb.top, hb.right - hb.left, hb.bottom - hb.top);
+            // Capsule Hurtboxes (Green)
+            for (const c of f.getHurtCapsules()) {
+              this.drawCapsule(ctx, c.x1, c.y1, c.x2, c.y2, c.r, "rgba(60, 255, 120, 0.14)", "rgba(60, 255, 120, 0.85)");
+            }
 
             // Pushbox (Cyan dashed)
             const halfPush = Config.PUSHBOX_MIN_DIST * 0.5;
@@ -1524,13 +1533,10 @@
             ctx.strokeRect(f.x - halfPush, Config.GROUND_Y - 120, halfPush * 2, 120);
             ctx.restore();
 
-            // Active Hitbox (Red/Orange)
+            // Swept Active Hitbox (Red/Orange capsule)
             const atk = f.getActiveHitbox();
             if (atk) {
-              ctx.fillStyle = "rgba(255, 70, 50, 0.38)";
-              ctx.strokeStyle = "#ff4a33";
-              ctx.lineWidth = 2.2;
-              ctx.beginPath(); ctx.arc(atk.x, atk.y, atk.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              this.drawCapsule(ctx, atk.prevX, atk.prevY, atk.x, atk.y, atk.r, "rgba(255, 70, 50, 0.36)", "#ff4a33");
             }
 
             // Skeletal Joint Dots (White)
@@ -1708,6 +1714,7 @@
           this.jumpStage = "none"; this.jumpStageTimer = 0;
           this.prevMoveX = 0; this.lastTapDir = 0; this.lastTapTime = -1; this.pivotTimer = 0; this.brakeTimer = 0; this.dashDir = 1;
           this.hasHitThisSwing = false; this.secondDashReset = false; this.comboQueued = false; this.shurikenCooldown = 0;
+          this.prevAtkTip = null; this.koBounced = false; this.airBounce = 0;
           this.rig.trailPoints = []; this.rig.afterimages = []; this.rig.currentPose = { ...(this.isSamurai ? Poses.idleSamurai : Poses.idle) };
           this.rig.resetChains(this.x, Config.GROUND_Y - 135); this.syncPlayerCosmetics();
           this.joints = this.rig.computeJoints(this.x, Config.GROUND_Y, this.facing, this.bossTraits.scale || 1.0, true);
@@ -1731,7 +1738,7 @@
           }
           if (!this.isSamurai && GameLoop.gameMode === "TRAINING") FrameDataHUD.recordMove(move, 0, true);
           this.state = "attack"; this.currentMove = move; this.movePhase = "windup"; this.stateTimer = move.windup;
-          this.hasHitThisSwing = false; this.secondDashReset = false; this.stormHits = 0; this.comboQueued = false; this.rig.trailPoints = []; return true;
+          this.hasHitThisSwing = false; this.secondDashReset = false; this.stormHits = 0; this.comboQueued = false; this.prevAtkTip = null; this.rig.trailPoints = []; return true;
         }
         getBasicComboStarter(isDown = false) {
           if (this.weaponId === "blood_reaper") return isDown ? "reaperHeavy" : "reaperSlash1";
@@ -1740,17 +1747,31 @@
           return "jab";
         }
         isInvulnerable() { return ["knockdown", "getup", "ko", "roll"].includes(this.state); }
+        getHurtCapsules() {
+          const j = this.joints, s = j.scale || 1.0;
+          return [
+            { x1: j.neckEnd.x, y1: j.neckEnd.y, x2: j.headCenter.x, y2: j.headCenter.y, r: 14 * s },
+            { x1: j.pelvis.x, y1: j.pelvis.y, x2: j.shoulder.x, y2: j.shoulder.y, r: 18 * s },
+            { x1: j.pelvis.x, y1: j.pelvis.y, x2: j.lLeg.knee.x, y2: j.lLeg.knee.y, r: 12 * s },
+            { x1: j.lLeg.knee.x, y1: j.lLeg.knee.y, x2: j.lLeg.ankle.x, y2: j.lLeg.ankle.y, r: 9 * s },
+            { x1: j.pelvis.x, y1: j.pelvis.y, x2: j.rLeg.knee.x, y2: j.rLeg.knee.y, r: 12 * s },
+            { x1: j.rLeg.knee.x, y1: j.rLeg.knee.y, x2: j.rLeg.ankle.x, y2: j.rLeg.ankle.y, r: 9 * s },
+          ];
+        }
         getHurtbox() { return { left: this.x - 28, right: this.x + 28, top: this.crouching ? this.joints.headCenter.y - 6 : this.joints.headCenter.y - 18, bottom: this.y }; }
         getActiveHitbox() {
           if (this.state !== "attack" || this.movePhase !== "active" || !this.currentMove || this.hasHitThisSwing) return null;
           const m = this.currentMove, wCfg = WEAPON_CATALOG[this.weaponId] || WEAPON_CATALOG.unarmed; let pt = null;
           if (m.joint === "lFoot") pt = this.joints.lLeg.toe;
+          else if (m.isBloodStorm && this.rig.reaperChain && this.rig.reaperChain.length > 0) pt = this.rig.reaperChain[this.rig.reaperChain.length - 1];
           else if (m.usesWeapon && wCfg.gripType === "dual_wield") pt = m.joint === "lHand" ? (this.joints.lWeaponTip || this.joints.lArm.hand) : (this.joints.weaponTip || this.joints.rArm.hand);
           else if (m.joint === "katana" || (m.usesWeapon && this.weaponId !== "unarmed")) pt = this.joints.weaponTip || this.joints.rArm.hand;
           else if (m.joint === "lHand") pt = this.joints.lArm.hand; else if (m.joint === "rHand") pt = this.joints.rArm.hand;
-          return pt ? { x: pt.x, y: pt.y, r: m.hitboxRadius, move: m } : null;
+          if (!pt) return null;
+          const prev = this.prevAtkTip || pt;
+          return { x: pt.x, y: pt.y, prevX: prev.x, prevY: prev.y, r: m.hitboxRadius, move: m };
         }
-        takeHit({ damage, hitstun, blockstun, knockback, causesKnockdown, isLow, breaksBlock, hitDir }) {
+        takeHit({ damage, hitstun, blockstun, knockback, causesKnockdown, isLow, breaksBlock, isHeavy, isLaunch, hitDir }) {
           if (this.isInvulnerable()) return { blocked: false, hit: false, lethal: false, actualDmg: 0 };
           this.timeSinceHit = 0;
           const mods = !this.isSamurai ? UpgradeStats.getPlayerMods(this.weaponId, GameLoop.gameMode === "2P") : null;
@@ -1761,7 +1782,8 @@
             const chip = scaledDmg * (mods ? mods.chipRatio : 0.25);
             this.hp = Math.max(inTraining ? 0.05 : 0, this.hp - chip);
             ShadowEnergySystem.grantEnergy(this, 0.10);
-            this.state = "blockstun"; this.stateTimer = blockstun; this.vx = hitDir * knockback * 0.42;
+            this.state = "blockstun"; this.stateTimer = blockstun;
+            this.vx = hitDir * knockback * (isHeavy ? 0.62 : 0.42);
             this.currentMove = null; this.blocking = true;
             if (inTraining && TrainingMode.dummyBehavior === "COUNTER" && this.isSamurai) TrainingMode.counterQueued = true;
             if (!inTraining && this.hp <= 0) { this.triggerKO(hitDir); return { blocked: true, hit: true, lethal: true, actualDmg: chip }; }
@@ -1773,10 +1795,15 @@
           this.currentMove = null; this.rig.trailPoints = []; this.vx = hitDir * knockback;
           if (!inTraining && this.hp <= 0) { this.triggerKO(hitDir); return { blocked: false, hit: true, lethal: true, actualDmg: scaledDmg }; }
           if (causesKnockdown) { this.state = "knockdown"; this.stateTimer = 0.55; this.vy = -210; this.grounded = false; }
-          else { this.state = "hitstun"; this.stateTimer = hitstun; }
+          else if (!this.grounded || isLaunch) {
+            this.state = "airstun"; this.airBounce = 1; this.vy = -340; this.vx = hitDir * Math.max(knockback, 310); this.grounded = false;
+          } else {
+            this.state = "hitstun"; this.stateTimer = hitstun;
+            if (isHeavy) { this.vy = -125; this.grounded = false; Particles.spawnDust(this.x, Config.GROUND_Y, 5); }
+          }
           return { blocked: false, hit: true, lethal: false, actualDmg: scaledDmg };
         }
-        triggerKO(hitDir) { this.state = "ko"; this.currentMove = null; this.rig.trailPoints = []; this.vx = hitDir * 240; this.vy = -260; this.grounded = false; }
+        triggerKO(hitDir) { this.state = "ko"; this.koBounced = false; this.currentMove = null; this.rig.trailPoints = []; this.vx = hitDir * 250; this.vy = -280; this.grounded = false; }
         update(dt, time, manualInput, opponent, controlsLocked, difficulty = "NORMAL", useAI = false) {
           this.shurikenCooldown = Math.max(0, this.shurikenCooldown - dt);
           this.chipHp = MathUtil.damp(this.chipHp, this.hp, 4.5, dt);
@@ -1843,10 +1870,12 @@
                   Particles.allocRing(this.x + this.facing * 35, this.y - 68, 125, "rgba(255, 42, 42, 0.85)");
                 }
               }
-              const hb = this.getActiveHitbox(); if (hb) this.rig.recordTrail({ x: hb.x, y: hb.y }, m.trailColor);
+              const hb = this.getActiveHitbox();
+              if (hb) { this.rig.recordTrail({ x: hb.x, y: hb.y }, m.trailColor); this.prevAtkTip = { x: hb.x, y: hb.y }; }
               if (m.isShadowSpecial) this.rig.recordAfterimage(this.joints, this.facing, m.isBloodStorm ? "rgba(255, 38, 38, 0.78)" : (this.isSamurai ? "rgba(255, 50, 50, 0.7)" : this.rig.glowColor));
               if (this.stateTimer <= 0) {
                 if (m.isHeavyImpact && this.grounded) { Particles.spawnDust(this.x + this.facing * 60, Config.GROUND_Y, 10); CombatSystem.triggerJuice(0.03, 7, 1); }
+                this.prevAtkTip = null;
                 if (this.comboQueued && m.nextCombo) this.startAttack(m.nextCombo); else { this.movePhase = "recovery"; this.stateTimer = m.recovery; }
               }
             } else if (this.movePhase === "recovery") {
@@ -1854,6 +1883,7 @@
               if (this.stateTimer <= 0) { if (this.comboQueued && m.nextCombo) this.startAttack(m.nextCombo); else { this.state = "idle"; this.currentMove = null; } }
             }
           } else if (this.state === "hitstun") { addBreathing = false; this.jumpStage = "none"; targetPose = Poses.hitstun; poseSpeed = 24; easeMode = "snap"; this.vx *= Math.exp(-10 * dt); this.stateTimer -= dt; if (this.stateTimer <= 0) this.state = "idle"; }
+          else if (this.state === "airstun") { addBreathing = false; this.jumpStage = "none"; targetPose = Poses.hitstun; poseSpeed = 18; this.vx *= Math.exp(-2.5 * dt); }
           else if (this.state === "blockstun") { addBreathing = false; this.jumpStage = "none"; targetPose = this.crouching ? Poses.guardCrouch : Poses.guard; poseSpeed = 28; easeMode = "snap"; this.vx *= Math.exp(-12 * dt); this.blocking = true; this.stateTimer -= dt; if (this.stateTimer <= 0) this.state = "idle"; }
           else if (this.state === "knockdown") { addBreathing = false; this.jumpStage = "none"; targetPose = Poses.knockdown; poseSpeed = 16; this.vx *= Math.exp(-6 * dt); if (this.grounded) { this.stateTimer -= dt; if (this.stateTimer <= 0) { this.state = "getup"; this.stateTimer = 0.28; } } }
           else if (this.state === "getup") { addBreathing = false; this.jumpStage = "none"; targetPose = Poses.getup; poseSpeed = 14; this.vx = 0; this.stateTimer -= dt; if (this.stateTimer <= 0) this.state = "idle"; }
@@ -1959,14 +1989,25 @@
 
           const wasGrounded = this.grounded; this.vy += Config.GRAVITY * dt; this.x += this.vx * dt; this.y += this.vy * dt;
           if (this.y >= Config.GROUND_Y) {
-            this.y = Config.GROUND_Y; this.vy = 0;
-            if (!wasGrounded) {
-              SoundFX.playLand();
-              Particles.spawnDust(this.x, Config.GROUND_Y, 8);
-              if (this.state === "idle") { this.jumpStage = "land"; this.jumpStageTimer = 0.09; }
-              else this.jumpStage = "none";
+            this.y = Config.GROUND_Y;
+            if (this.state === "ko" && !this.koBounced && this.vy > 140) {
+              this.koBounced = true; this.vy = -this.vy * 0.28; this.vx *= 0.55;
+              SoundFX.playLand(); Particles.spawnDust(this.x, Config.GROUND_Y, 10);
+            } else if (this.state === "airstun" && this.airBounce > 0 && this.vy > 160) {
+              this.airBounce--; this.vy = -this.vy * 0.36; this.vx *= 0.6;
+              SoundFX.playLand(); Particles.spawnDust(this.x, Config.GROUND_Y, 8);
+              if (this.airBounce === 0) { this.state = "knockdown"; this.stateTimer = 0.45; }
+            } else {
+              this.vy = 0;
+              if (!wasGrounded) {
+                SoundFX.playLand();
+                Particles.spawnDust(this.x, Config.GROUND_Y, 8);
+                if (this.state === "airstun") { this.state = "knockdown"; this.stateTimer = 0.45; }
+                else if (this.state === "idle") { this.jumpStage = "land"; this.jumpStageTimer = 0.09; }
+                else this.jumpStage = "none";
+              }
+              this.grounded = true;
             }
-            this.grounded = true;
           }
           this.x = MathUtil.clamp(this.x, Config.ARENA_LEFT, Config.ARENA_RIGHT);
           const isMoving = this.state === "idle" && this.jumpStage === "none" && this.grounded && Math.abs(this.vx) > 22;
@@ -1998,21 +2039,66 @@
           if (this.shakeTime > 0) { this.shakeTime = Math.max(0, this.shakeTime - dt); const d = this.shakeTime / 0.18; this.shakeX = (Math.random() * 2 - 1) * this.shakeMag * d; this.shakeY = (Math.random() * 2 - 1) * this.shakeMag * d * 0.65; }
           else { this.shakeX = 0; this.shakeY = 0; this.shakeMag = 0; }
         },
+        distPointToSegSq(px, py, ax, ay, bx, by) {
+          const abx = bx - ax, aby = by - ay, lenSq = abx * abx + aby * aby;
+          if (lenSq < 1e-6) return (px - ax) * (px - ax) + (py - ay) * (py - ay);
+          const t = MathUtil.clamp(((px - ax) * abx + (py - ay) * aby) / lenSq, 0, 1);
+          const cx = ax + abx * t, cy = ay + aby * t;
+          return (px - cx) * (px - cx) + (py - cy) * (py - cy);
+        },
+        distSegToSegSq(ax, ay, bx, by, cx, cy, dx, dy) {
+          return Math.min(
+            this.distPointToSegSq(ax, ay, cx, cy, dx, dy),
+            this.distPointToSegSq(bx, by, cx, cy, dx, dy),
+            this.distPointToSegSq(cx, cy, ax, ay, bx, by),
+            this.distPointToSegSq(dx, dy, ax, ay, bx, by)
+          );
+        },
+        checkWeaponClash(player, enemy) {
+          const a1 = player.getActiveHitbox(), a2 = enemy.getActiveHitbox();
+          if (!a1 || !a2) return false;
+          const rSum = a1.r + a2.r;
+          if (this.distSegToSegSq(a1.prevX, a1.prevY, a1.x, a1.y, a2.prevX, a2.prevY, a2.x, a2.y) <= rSum * rSum) {
+            player.hasHitThisSwing = true; enemy.hasHitThisSwing = true;
+            const mx = (a1.x + a2.x) * 0.5, my = (a1.y + a2.y) * 0.5;
+            SoundFX.playDeflect(); SoundFX.playHit({ isBlade: true, heavy: false, blocked: true });
+            Particles.spawnHitImpact(mx, my, 1, false, true);
+            Callouts.spawn(mx, my - 28, "CLASH!", "#fff2a8", 19);
+            player.vx = -player.facing * 260; enemy.vx = -enemy.facing * 260;
+            this.triggerJuice(0.11, 8.5, 1);
+            return true;
+          }
+          return false;
+        },
+        sweptCapsuleHitsFighter(atk, defender) {
+          for (const cap of defender.getHurtCapsules()) {
+            const rSum = atk.r + cap.r;
+            if (this.distSegToSegSq(atk.prevX, atk.prevY, atk.x, atk.y, cap.x1, cap.y1, cap.x2, cap.y2) <= rSum * rSum) return true;
+          }
+          return false;
+        },
         circleIntersectsBox(cx, cy, r, box) { const dx = cx - MathUtil.clamp(cx, box.left, box.right), dy = cy - MathUtil.clamp(cy, box.top, box.bottom); return dx * dx + dy * dy <= r * r; },
         resolveMelee(attacker, defender) {
           const hitbox = attacker.getActiveHitbox(); if (!hitbox || defender.isInvulnerable()) return;
-          if (this.circleIntersectsBox(hitbox.x, hitbox.y, hitbox.r, defender.getHurtbox())) {
+          if (this.sweptCapsuleHitsFighter(hitbox, defender)) {
             attacker.hasHitThisSwing = true; const m = hitbox.move, hitDir = defender.x >= attacker.x ? 1 : -1;
             const isCrit = !!m.critChance && Math.random() < m.critChance;
             const dmg = isCrit ? m.damage * 1.45 : m.damage;
-            const result = defender.takeHit({ damage: dmg, hitstun: m.hitstun, blockstun: m.blockstun, knockback: m.knockback, causesKnockdown: !!m.causesKnockdown, isLow: !!m.isLow, breaksBlock: !!m.breaksBlock, hitDir });
+            const heavy = isCrit || m.damage >= 0.095 || !!m.causesKnockdown || !!m.isShadowSpecial || !!m.isHeavyImpact;
+            const result = defender.takeHit({
+              damage: dmg, hitstun: m.hitstun, blockstun: m.blockstun, knockback: m.knockback,
+              causesKnockdown: !!m.causesKnockdown, isLow: !!m.isLow, breaksBlock: !!m.breaksBlock,
+              isHeavy: heavy, isLaunch: !!m.isBloodStorm || m.name === "jumpKick", hitDir,
+            });
             if (result.hit) {
               if (!m.isShadowSpecial) ShadowEnergySystem.grantEnergy(attacker, result.blocked ? 0.08 : 0.18);
               const isBlade = m.joint === "katana" || (m.usesWeapon && attacker.weaponId !== "unarmed");
-              const heavy = isCrit || m.damage >= 0.095 || !!m.causesKnockdown || !!m.isShadowSpecial || result.lethal;
-              SoundFX.playHit({ isBlade, heavy, blocked: result.blocked }); Particles.spawnHitImpact(hitbox.x, hitbox.y, hitDir, result.blocked, heavy);
-              if (result.blocked) Callouts.spawn(hitbox.x, hitbox.y - 24, "BLOCKED", "#8cf4ff", 15);
-              else {
+              SoundFX.playHit({ isBlade, heavy: heavy || result.lethal, blocked: result.blocked });
+              Particles.spawnHitImpact(hitbox.x, hitbox.y, hitDir, result.blocked, heavy || result.lethal);
+              if (result.blocked) {
+                Callouts.spawn(hitbox.x, hitbox.y - 24, "BLOCKED", "#8cf4ff", 15);
+                if (heavy && Math.abs(attacker.x - defender.x) < 135) attacker.vx = -hitDir * 115;
+              } else {
                 if (attacker === GameLoop.player) Callouts.registerPlayerHit();
                 if (m.isBloodStorm) Callouts.spawn(hitbox.x, hitbox.y - 32, "BLOOD STORM!", "#ff4444", 21);
                 else if (m.isShadowSpecial) Callouts.spawn(hitbox.x, hitbox.y - 30, "SHADOW STRIKE!", Config.CYAN_GLOW, 20);
@@ -2044,7 +2130,7 @@
             }
           }
         },
-        update(player, enemy) { this.resolveMelee(player, enemy); this.resolveMelee(enemy, player); this.resolveProjectiles(player, enemy); },
+        update(player, enemy) { if (!this.checkWeaponClash(player, enemy)) { this.resolveMelee(player, enemy); this.resolveMelee(enemy, player); } this.resolveProjectiles(player, enemy); },
       };
 
       // =========================================================================
