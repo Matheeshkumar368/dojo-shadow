@@ -209,22 +209,60 @@
       };
 
       const DifficultyConfig = {
-        EASY: { label: "EASY", reactionBase: 0.28, guardChance: 0.28, idleWait: 0.55, comboChance: 0.15, canShadowSpecial: false },
-        NORMAL: { label: "NORMAL", reactionBase: 0.14, guardChance: 0.56, idleWait: 0.28, comboChance: 0.42, canShadowSpecial: true },
-        HARD: { label: "HARD", reactionBase: 0.06, guardChance: 0.78, idleWait: 0.12, comboChance: 0.68, canShadowSpecial: true },
-        BOSS: { label: "BOSS", reactionBase: 0.05, guardChance: 0.80, idleWait: 0.08, comboChance: 0.78, canShadowSpecial: true },
+        EASY: { label: "EASY", reactionBase: 0.30, guardChance: 0.25, parryChance: 0.02, idleWait: 0.55, comboChance: 0.18, canShadowSpecial: false, dmgMult: 0.85, coinMult: 1.0 },
+        NORMAL: { label: "NORMAL", reactionBase: 0.20, guardChance: 0.45, parryChance: 0.05, idleWait: 0.30, comboChance: 0.45, canShadowSpecial: true, dmgMult: 1.0, coinMult: 1.0 },
+        HARD: { label: "HARD", reactionBase: 0.13, guardChance: 0.65, parryChance: 0.10, idleWait: 0.14, comboChance: 0.70, canShadowSpecial: true, dmgMult: 1.15, coinMult: 1.15 },
+        NIGHTMARE: { label: "NIGHTMARE", reactionBase: 0.09, guardChance: 0.76, parryChance: 0.18, idleWait: 0.08, comboChance: 0.82, canShadowSpecial: true, dmgMult: 1.30, coinMult: 1.50 },
+        BOSS: { label: "BOSS", reactionBase: 0.11, guardChance: 0.72, parryChance: 0.14, idleWait: 0.09, comboChance: 0.78, canShadowSpecial: true, dmgMult: 1.15, coinMult: 1.25 },
       };
 
-      const TournamentConfig = [
-        { id: "ronin", tier: 1, name: "THE RONIN", arenaId: "sunset", weaponId: "unarmed", difficulty: "EASY", glowColor: "#ffb84d", headStyle: "bandana", shoulderArmor: false, scale: 1.0, bounty: 150, trait: "Balanced martial artist" },
-        { id: "viper", tier: 2, name: "VIPER", arenaId: "bamboo", weaponId: "daggers", difficulty: "NORMAL", glowColor: "#38f29e", headStyle: "hood", shoulderArmor: false, scale: 1.0, shurikenRate: 0.015, bounty: 200, trait: "Agile daggers & shurikens" },
-        { id: "kage", tier: 3, name: "KAGE", arenaId: "storm", weaponId: "katana", difficulty: "HARD", glowColor: "#b87aff", headStyle: "topknot", shoulderArmor: true, scale: 1.03, bounty: 250, trait: "Master swordsman & counter-striker" },
-        { id: "grandmaster", tier: 4, name: "GRANDMASTER", arenaId: "storm", weaponId: "katana", difficulty: "BOSS", glowColor: "#ff3838", headStyle: "horned", shoulderArmor: true, scale: 1.12, energyRegen: 0.045, doubleDash: true, darkAura: true, bounty: 400, trait: "Shadow Odachi & Double Dash Slash" },
+      const ENEMY_ROSTER = [
+        {
+          id: "ronin", tier: 1, name: "THE RONIN", title: "The First Trial", arenaId: "sunset", weaponId: "unarmed", difficulty: "EASY",
+          glowColor: "#ffb84d", headStyle: "kasa", shoulderArmor: false, cloak: false, scale: 1.0, bounty: 150,
+          trait: "Telegraphed strikes, bamboo kasa hat",
+          story: "A disgraced dojo guardian testing whether your shadow form is worthy of leaving the courtyard.",
+          quote: "\"Step forward, wanderer. Let us see if your shadow carries weight.\"",
+          tauntWin: "\"You are not yet ready to leave these walls.\"",
+          tauntLose: "\"Well struck. The outer road awaits you.\"",
+          ai: { reactionBase: 0.32, guardChance: 0.25, parryChance: 0.02, dashRate: 0.005, sweepRate: 0.12 },
+        },
+        {
+          id: "viper", tier: 2, name: "VIPER", title: "Blade in the Mist", arenaId: "bamboo", weaponId: "daggers", difficulty: "NORMAL",
+          glowColor: "#38f29e", headStyle: "hood", shoulderArmor: false, cloak: false, scale: 1.0, shurikenRate: 0.022, bounty: 200,
+          trait: "Fast forward dashes, sweeps & shurikens",
+          story: "A silent assassin hired to cut down challengers before they reach the pagoda.",
+          quote: "\"The mist hides many blades. None of them will miss.\"",
+          tauntWin: "\"Too slow for the bamboo shadows.\"",
+          tauntLose: "\"Impossible... how did you read my steel?\"",
+          ai: { reactionBase: 0.22, guardChance: 0.45, parryChance: 0.04, dashRate: 0.026, sweepRate: 0.30 },
+        },
+        {
+          id: "kage", tier: 3, name: "KAGE", title: "Iron Tempest", arenaId: "storm", weaponId: "katana", difficulty: "HARD",
+          glowColor: "#b87aff", headStyle: "kabuto", shoulderArmor: true, cloak: false, scale: 1.04, bounty: 250,
+          trait: "Tight footsies, 3-hit combos & parries",
+          story: "The undefeated champion of the northern gates who guards the secret of the Blood Reaper.",
+          quote: "\"Many challengers have broken against my blade. Stand your ground!\"",
+          tauntWin: "\"Return when your guard is unbroken.\"",
+          tauntLose: "\"You have earned the path to the Sovereign.\"",
+          ai: { reactionBase: 0.15, guardChance: 0.65, parryChance: 0.12, dashRate: 0.015, sweepRate: 0.18 },
+        },
+        {
+          id: "grandmaster", tier: 4, name: "GRANDMASTER", title: "Sovereign of Ash", arenaId: "storm", weaponId: "blood_reaper", difficulty: "BOSS",
+          glowColor: "#ff3838", headStyle: "horned", shoulderArmor: true, cloak: true, scale: 1.12, energyRegen: 0.055, doubleDash: true, darkAura: true, bounty: 400,
+          trait: "Blood Reaper & Blood Storm Vortex",
+          story: "The ancient master who forged the Blood Reaper in exile—beat him to claim mastery over the dojo.",
+          quote: "\"I forged the Blood Reaper in ash and shadow. Kneel before its edge!\"",
+          tauntWin: "\"Ash returns to ash. The dojo remains mine.\"",
+          tauntLose: "\"The Blood Reaper acknowledges a new master...\"",
+          ai: { reactionBase: 0.11, guardChance: 0.72, parryChance: 0.14, dashRate: 0.024, sweepRate: 0.22 },
+        },
       ];
+      const TournamentConfig = ENEMY_ROSTER;
 
       const BossTraits = {
         getDefault() {
-          return { name: "SHADOW", glowColor: Config.RED_GLOW, headStyle: "topknot", shoulderArmor: false, scale: 1.0, energyRegen: 0, shurikenRate: 0, doubleDash: false, darkAura: false };
+          return { name: "SHADOW", title: "", glowColor: Config.RED_GLOW, headStyle: "topknot", shoulderArmor: false, cloak: false, scale: 1.0, energyRegen: 0, shurikenRate: 0, doubleDash: false, darkAura: false, ai: null };
         },
       };
 
@@ -241,7 +279,7 @@
           armorLevel: 1, spiritLevel: 1,
           selectedAura: "cyan",
           unlockedAuras: { cyan: true, gold: false, violet: false, crimson: false },
-          highestCleared: 0, bestSurvivalWave: 0, goldenGlint: false,
+          highestCleared: 0, bestSurvivalWave: 0, goldenGlint: false, nightmareUnlocked: false,
           achievements: { Champion: false, FlawlessRound: false, BossSlayer: false },
         },
         load() {
@@ -260,6 +298,7 @@
               if (typeof p.highestCleared === "number") this.data.highestCleared = p.highestCleared;
               if (typeof p.bestSurvivalWave === "number") this.data.bestSurvivalWave = p.bestSurvivalWave;
               this.data.goldenGlint = !!p.goldenGlint;
+              this.data.nightmareUnlocked = !!p.nightmareUnlocked;
               if (p.achievements) this.data.achievements = { ...this.data.achievements, ...p.achievements };
             }
           } catch (_) {}
@@ -272,7 +311,7 @@
         recordTierClear(tierIndex) {
           let bounty = 0;
           if (tierIndex + 1 > this.data.highestCleared) { this.data.highestCleared = tierIndex + 1; bounty = TournamentConfig[tierIndex].bounty || 150; }
-          if (tierIndex === TournamentConfig.length - 1) { this.data.achievements.Champion = true; this.data.achievements.BossSlayer = true; this.data.goldenGlint = true; }
+          if (tierIndex === TournamentConfig.length - 1) { this.data.achievements.Champion = true; this.data.achievements.BossSlayer = true; this.data.goldenGlint = true; this.data.nightmareUnlocked = true; }
           this.save(); return bounty;
         },
         recordFlawlessRound() { if (!this.data.achievements.FlawlessRound) { this.data.achievements.FlawlessRound = true; this.save(); } },
@@ -286,7 +325,7 @@
             armorLevel: 1, spiritLevel: 1,
             selectedAura: "cyan",
             unlockedAuras: { cyan: true, gold: false, violet: false, crimson: false },
-            highestCleared: 0, bestSurvivalWave: 0, goldenGlint: false,
+            highestCleared: 0, bestSurvivalWave: 0, goldenGlint: false, nightmareUnlocked: false,
             achievements: { Champion: false, FlawlessRound: false, BossSlayer: false },
           };
           try { localStorage.removeItem(this.STORAGE_KEY); } catch (_) {}
@@ -1155,6 +1194,16 @@
           this.drawTrail(ctx); ctx.save(); ctx.fillStyle = Config.SILHOUETTE;
           this.drawBodySilhouette(ctx, j, facing, Config.SILHOUETTE, true, true);
           const s = j.scale || 1.0;
+          if (this.cloak) {
+            const sway = Math.sin(performance.now() * 0.004) * 8;
+            ctx.beginPath();
+            ctx.moveTo(j.shoulder.x - facing * 8 * s, j.shoulder.y - 6 * s);
+            ctx.quadraticCurveTo(j.pelvis.x - facing * (28 + sway) * s, j.pelvis.y + 12 * s, j.pelvis.x - facing * (42 + sway) * s, j.pelvis.y + 52 * s);
+            ctx.lineTo(j.pelvis.x - facing * (24 + sway * 0.6) * s, j.pelvis.y + 42 * s);
+            ctx.lineTo(j.pelvis.x - facing * (18 + sway * 0.4) * s, j.pelvis.y + 58 * s);
+            ctx.lineTo(j.pelvis.x + facing * 4 * s, j.pelvis.y + 14 * s);
+            ctx.closePath(); ctx.fill();
+          }
           if (this.shoulderArmor) {
             ctx.beginPath(); ctx.moveTo(j.shoulder.x - facing * 14 * s, j.shoulder.y - 10 * s); ctx.lineTo(j.shoulder.x + facing * 16 * s, j.shoulder.y - 14 * s);
             ctx.lineTo(j.shoulder.x + facing * 20 * s, j.shoulder.y + 4 * s); ctx.lineTo(j.shoulder.x - facing * 10 * s, j.shoulder.y + 6 * s); ctx.closePath(); ctx.fill();
@@ -1163,6 +1212,20 @@
             const bx = j.headCenter.x - facing * 8 * s, by = j.headCenter.y - 14 * s;
             ctx.beginPath(); ctx.ellipse(bx, by, 6.5 * s, 5.2 * s, -0.3 * facing, 0, Math.PI * 2); ctx.fill();
             ctx.beginPath(); ctx.moveTo(bx - facing * 3 * s, by); ctx.lineTo(bx - facing * 13 * s, by - 4 * s); ctx.lineTo(bx - facing * 11 * s, by + 4 * s); ctx.closePath(); ctx.fill();
+          } else if (this.headStyle === "kasa") {
+            // Wide bamboo conical straw hat (Ronin)
+            const hx = j.headCenter.x, hy = j.headCenter.y - 10 * s;
+            ctx.beginPath();
+            ctx.moveTo(hx - 28 * s, hy + 4 * s);
+            ctx.quadraticCurveTo(hx, hy - 22 * s, hx + 28 * s, hy + 4 * s);
+            ctx.quadraticCurveTo(hx, hy + 8 * s, hx - 28 * s, hy + 4 * s);
+            ctx.closePath(); ctx.fill();
+          } else if (this.headStyle === "kabuto") {
+            // Samurai horned kabuto helmet crest (Kage)
+            ctx.beginPath(); ctx.ellipse(j.headCenter.x, j.headCenter.y - 6 * s, 15 * s, 10 * s, 0, Math.PI, 0); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(j.headCenter.x - facing * 16 * s, j.headCenter.y + 4 * s); ctx.lineTo(j.headCenter.x - facing * 6 * s, j.headCenter.y - 6 * s); ctx.lineTo(j.headCenter.x - facing * 14 * s, j.headCenter.y + 10 * s); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(j.headCenter.x + facing * 4 * s, j.headCenter.y - 12 * s); ctx.lineTo(j.headCenter.x + facing * 14 * s, j.headCenter.y - 28 * s); ctx.lineTo(j.headCenter.x + facing * 9 * s, j.headCenter.y - 11 * s); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(j.headCenter.x - facing * 2 * s, j.headCenter.y - 12 * s); ctx.lineTo(j.headCenter.x - facing * 10 * s, j.headCenter.y - 24 * s); ctx.lineTo(j.headCenter.x - facing * 6 * s, j.headCenter.y - 11 * s); ctx.closePath(); ctx.fill();
           } else if (this.headStyle === "horned") {
             ctx.beginPath(); ctx.ellipse(j.headCenter.x, j.headCenter.y - 10 * s, 14 * s, 8 * s, 0, Math.PI, 0); ctx.fill();
             ctx.beginPath(); ctx.moveTo(j.headCenter.x + facing * 4 * s, j.headCenter.y - 12 * s); ctx.lineTo(j.headCenter.x + facing * 16 * s, j.headCenter.y - 28 * s); ctx.lineTo(j.headCenter.x + facing * 10 * s, j.headCenter.y - 10 * s); ctx.closePath(); ctx.fill();
@@ -1666,23 +1729,56 @@
         state: "IDLE", timer: 0.4, reactionTimer: 0.14, shouldBlockCurrent: true,
         reset() { this.state = "IDLE"; this.timer = 0.45; this.reactionTimer = 0.14; this.shouldBlockCurrent = true; },
         think(ai, player, dt, diffKey) {
-          const diff = DifficultyConfig[diffKey] || DifficultyConfig.NORMAL, traits = ai.bossTraits || BossTraits.getDefault();
-          const input = { moveX: 0, jump: false, down: false, attackMove: null, wantGuard: false };
+          const baseDiff = DifficultyConfig[diffKey] || DifficultyConfig.NORMAL, traits = ai.bossTraits || BossTraits.getDefault();
+          const aiOv = traits.ai || {};
+          const diff = {
+            ...baseDiff,
+            reactionBase: aiOv.reactionBase !== undefined ? aiOv.reactionBase : baseDiff.reactionBase,
+            guardChance: aiOv.guardChance !== undefined ? aiOv.guardChance : baseDiff.guardChance,
+            parryChance: aiOv.parryChance !== undefined ? aiOv.parryChance : (baseDiff.parryChance || 0.04),
+          };
+          const input = { moveX: 0, jump: false, down: false, attackMove: null, wantGuard: false, wantParry: false };
           if (ai.state !== "idle") { if (ai.state === "hitstun") { this.state = "RETREAT"; this.timer = 0.42; } return input; }
           const dist = Math.abs(player.x - ai.x), dirToPlayer = player.x >= ai.x ? 1 : -1;
-          if (diff.canShadowSpecial && ai.energy >= 1.0 && dist < 340 && Math.random() < 0.045) { input.attackMove = "shadowSpecial"; return input; }
+          if (diff.canShadowSpecial && ai.energy >= 1.0 && dist < 340 && Math.random() < 0.055) {
+            input.attackMove = (WEAPON_CATALOG[ai.weaponId] && WEAPON_CATALOG[ai.weaponId].specialId) || "shadowSpecial";
+            return input;
+          }
           if (traits.shurikenRate > 0 && dist > 230 && ai.shurikenCooldown <= 0 && Math.random() < traits.shurikenRate) { ai.shurikenCooldown = Config.SHURIKEN_COOLDOWN; input.attackMove = "shuriken"; return input; }
           const inc = Projectiles.list.find((p) => !p.deflected && p.owner === player && Math.abs(p.x - ai.x) < 280 && Math.sign(p.vx) === -dirToPlayer);
           if (inc && this.state !== "EVADE") { this.reactionTimer -= dt; if (this.reactionTimer <= 0) { this.state = "EVADE"; this.evadeType = Math.random() < 0.55 ? "crouch" : "jump"; this.timer = this.evadeType === "crouch" ? 0.36 : 0.25; this.reactionTimer = diff.reactionBase + Math.random() * 0.1; } }
-          if (player.state === "attack" && dist < 210 && this.state !== "BLOCK" && this.state !== "EVADE") { this.reactionTimer -= dt; if (this.reactionTimer <= 0) { this.shouldBlockCurrent = Math.random() < diff.guardChance; this.state = this.shouldBlockCurrent ? "BLOCK" : "RETREAT"; this.timer = 0.32; this.reactionTimer = diff.reactionBase + Math.random() * 0.08; } }
+          if (player.state === "attack" && dist < 210 && this.state !== "BLOCK" && this.state !== "EVADE") {
+            this.reactionTimer -= dt;
+            if (this.reactionTimer <= 0) {
+              this.shouldBlockCurrent = Math.random() < diff.guardChance;
+              this.shouldParryCurrent = this.shouldBlockCurrent && Math.random() < diff.parryChance;
+              this.state = this.shouldBlockCurrent ? "BLOCK" : "RETREAT";
+              this.timer = 0.32; this.reactionTimer = diff.reactionBase + Math.random() * 0.08;
+            }
+          }
           this.timer -= dt;
           if (this.state === "EVADE") { if (this.evadeType === "crouch") input.down = true; else input.jump = true; if (this.timer <= 0) { this.state = "APPROACH"; this.timer = 0.4; } return input; }
-          if (this.state === "BLOCK") { input.wantGuard = this.shouldBlockCurrent; if (this.timer <= 0 && player.state !== "attack") { if (dist < 165 && Math.random() < diff.comboChance + 0.25) { this.state = "ATTACK"; this.timer = 0.15; } else { this.state = "RETREAT"; this.timer = 0.35; } } return input; }
+          if (this.state === "BLOCK") {
+            input.wantGuard = this.shouldBlockCurrent;
+            if (this.shouldParryCurrent) { input.wantParry = true; this.shouldParryCurrent = false; }
+            if (this.timer <= 0 && player.state !== "attack") { if (dist < 165 && Math.random() < diff.comboChance + 0.25) { this.state = "ATTACK"; this.timer = 0.15; } else { this.state = "RETREAT"; this.timer = 0.35; } }
+            return input;
+          }
           if (this.state === "RETREAT") { input.moveX = -dirToPlayer; input.wantGuard = Math.random() < diff.guardChance; if (this.timer <= 0 || dist > 260) { this.state = "IDLE"; this.timer = diff.idleWait + Math.random() * 0.2; } return input; }
-          if (this.state === "APPROACH") { input.moveX = dirToPlayer; if (dist < 145) { this.state = "ATTACK"; this.timer = 0.1; } else if (dist < 220 && Math.random() < 0.03) { this.state = "ATTACK"; this.timer = 0.1; } else if (this.timer <= 0) { this.state = "IDLE"; this.timer = diff.idleWait; } return input; }
+          if (this.state === "APPROACH") {
+            input.moveX = dirToPlayer;
+            if (aiOv.dashRate && dist > 190 && dist < 340 && Math.random() < aiOv.dashRate) { ai.state = "dash"; ai.dashDir = dirToPlayer; ai.stateTimer = 0.20; ai.vx = dirToPlayer * 520; Particles.spawnDust(ai.x, Config.GROUND_Y, 5); return input; }
+            if (dist < 145) { this.state = "ATTACK"; this.timer = 0.1; } else if (dist < 220 && Math.random() < 0.03) { this.state = "ATTACK"; this.timer = 0.1; } else if (this.timer <= 0) { this.state = "IDLE"; this.timer = diff.idleWait; } return input;
+          }
           if (this.state === "ATTACK") {
             const wCfg = WEAPON_CATALOG[ai.weaponId] || WEAPON_CATALOG.unarmed;
-            if (["katana", "long_sword", "spear", "axe", "staff", "blood_reaper", "dual_swords"].includes(ai.weaponId)) {
+            if (aiOv.sweepRate && dist < 135 && Math.random() < aiOv.sweepRate) { input.attackMove = "sweep"; }
+            else if (ai.weaponId === "blood_reaper") {
+              if (dist < 150) { const r = Math.random(); input.attackMove = r < 0.42 ? "reaperSlash1" : r < 0.75 ? "reaperSlash2" : "reaperHeavy"; }
+              else if (dist < 240) input.attackMove = "reaperSlash1";
+              else { this.state = "APPROACH"; this.timer = 0.5; return input; }
+            }
+            else if (["katana", "long_sword", "spear", "axe", "staff", "dual_swords"].includes(ai.weaponId)) {
               const rch = wCfg.range > 0.8 ? 140 : 122;
               if (dist < rch) { const r = Math.random(); input.attackMove = r < 0.42 ? "katanaSlash" : r < 0.72 ? "katanaUpSlash" : "shadowKick"; }
               else if (dist < rch + 105) input.attackMove = Math.random() < 0.65 ? "katanaLunge" : "katanaSlash";
@@ -1709,7 +1805,7 @@
         setWeapon(weaponId) { this.weaponId = weaponId; this.rig.weaponId = weaponId; }
         applyBossTraits(traits) {
           this.bossTraits = { ...BossTraits.getDefault(), ...traits }; this.name = this.bossTraits.name;
-          this.rig.headStyle = this.bossTraits.headStyle; this.rig.shoulderArmor = this.bossTraits.shoulderArmor; this.rig.glowColor = this.bossTraits.glowColor;
+          this.rig.headStyle = this.bossTraits.headStyle; this.rig.shoulderArmor = this.bossTraits.shoulderArmor; this.rig.cloak = !!this.bossTraits.cloak; this.rig.glowColor = this.bossTraits.glowColor;
         }
         syncPlayerCosmetics() { if (!this.isSamurai) this.rig.glowColor = UpgradeStats.getPlayerMods(this.weaponId, GameLoop.gameMode === "2P").aura.color; }
         resetForRound(preserveHp = false) {
@@ -1860,6 +1956,7 @@
           let activeInput = manualInput;
           if (useAI && !controlsLocked && opponent && this.state !== "ko") {
             activeInput = GameLoop.gameMode === "TRAINING" ? TrainingMode.getDummyInput(this) : EnemyAI.think(this, opponent, dt, difficulty);
+            if (activeInput.wantParry) this.parryWindowTimer = 0.13;
             if (activeInput.attackMove && this.state === "idle") this.startAttack(activeInput.attackMove);
           }
 
@@ -2149,7 +2246,8 @@
           if (this.sweptCapsuleHitsFighter(hitbox, defender)) {
             attacker.hasHitThisSwing = true; const m = hitbox.move, hitDir = defender.x >= attacker.x ? 1 : -1;
             const isCrit = !!m.critChance && Math.random() < m.critChance;
-            const dmg = isCrit ? m.damage * 1.45 : m.damage;
+            const diffDmg = (attacker.isSamurai && GameLoop.gameMode !== "2P" && DifficultyConfig[GameLoop.difficulty]) ? DifficultyConfig[GameLoop.difficulty].dmgMult : 1.0;
+            const dmg = (isCrit ? m.damage * 1.45 : m.damage) * diffDmg;
             const heavy = isCrit || m.damage >= 0.095 || !!m.causesKnockdown || !!m.isShadowSpecial || !!m.isHeavyImpact;
             const result = defender.takeHit({
               damage: dmg, hitstun: m.hitstun, blockstun: m.blockstun, knockback: m.knockback,
@@ -2869,7 +2967,12 @@
         ],
         arenaCards: [{ id: "sunset", x: 310, y: 154, w: 205, h: 72 }, { id: "bamboo", x: 537.5, y: 154, w: 205, h: 72 }, { id: "storm", x: 765, y: 154, w: 205, h: 72 }],
         weaponCards: [{ id: "unarmed", x: 310, y: 248, w: 205, h: 186 }, { id: "katana", x: 537.5, y: 248, w: 205, h: 186 }, { id: "daggers", x: 765, y: 248, w: 205, h: 186 }],
-        diffButtons: [{ id: "EASY", x: 430, y: 458, w: 130, h: 38 }, { id: "NORMAL", x: 575, y: 458, w: 130, h: 38 }, { id: "HARD", x: 720, y: 458, w: 130, h: 38 }],
+        diffButtons: [
+          { id: "EASY", x: 356, y: 458, w: 120, h: 38 },
+          { id: "NORMAL", x: 492, y: 458, w: 120, h: 38 },
+          { id: "HARD", x: 628, y: 458, w: 120, h: 38 },
+          { id: "NIGHTMARE", x: 764, y: 458, w: 160, h: 38 },
+        ],
         p2WeaponButtons: [{ id: "unarmed", label: "P2: UNARMED", x: 385, y: 458, w: 160, h: 38 }, { id: "katana", label: "P2: KATANA", x: 560, y: 458, w: 160, h: 38 }, { id: "daggers", label: "P2: DAGGERS", x: 735, y: 458, w: 160, h: 38 }],
         shopBtn: { x: 425, y: 522, w: 180, h: 52 },
         playBtn: { x: 625, y: 522, w: 230, h: 52 },
@@ -2890,7 +2993,14 @@
               SoundFX.playClick(); callbacks.onWeaponPreview(wid); return true;
             }
           }
-          if (this.selectedMode === "1P") { for (const d of this.diffButtons) if (hit(d)) { this.selectedDifficulty = d.id; SoundFX.playClick(); return true; } }
+          if (this.selectedMode === "1P") {
+            for (const d of this.diffButtons) {
+              if (hit(d)) {
+                if (d.id === "NIGHTMARE" && !EconomyStore.data.nightmareUnlocked) { SoundFX.playClick(); return true; }
+                this.selectedDifficulty = d.id; SoundFX.playClick(); return true;
+              }
+            }
+          }
           else if (this.selectedMode === "2P") { for (const p2w of this.p2WeaponButtons) if (hit(p2w)) { this.selectedP2Weapon = p2w.id; SoundFX.playClick(); callbacks.onP2WeaponPreview(p2w.id); return true; } }
           if (hit(this.shopBtn)) { SoundFX.playClick(); callbacks.onOpenShop(); return true; }
           if (hit(this.playBtn)) {
@@ -2960,9 +3070,15 @@
 
           if (this.selectedMode === "1P") {
             for (const d of this.diffButtons) {
-              const active = this.selectedDifficulty === d.id; ctx.fillStyle = active ? "rgba(44, 20, 12, 0.94)" : "rgba(18, 8, 6, 0.78)";
-              ctx.beginPath(); ctx.roundRect(d.x, d.y, d.w, d.h, 6); ctx.fill(); ctx.strokeStyle = active ? Config.GOLD_LIGHT : "rgba(214, 164, 66, 0.4)"; ctx.lineWidth = active ? 2.2 : 1.3; ctx.stroke();
-              ctx.fillStyle = active ? Config.GOLD_LIGHT : "rgba(255, 232, 185, 0.65)"; ctx.font = "bold 14px Georgia, 'Times New Roman', serif"; ctx.fillText(d.id, d.x + d.w * 0.5, d.y + d.h * 0.5 + 1);
+              const locked = d.id === "NIGHTMARE" && !EconomyStore.data.nightmareUnlocked;
+              const active = this.selectedDifficulty === d.id && !locked;
+              ctx.fillStyle = locked ? "rgba(18, 10, 10, 0.55)" : active ? (d.id === "NIGHTMARE" ? "rgba(72, 12, 14, 0.96)" : "rgba(44, 20, 12, 0.94)") : "rgba(18, 8, 6, 0.78)";
+              ctx.beginPath(); ctx.roundRect(d.x, d.y, d.w, d.h, 6); ctx.fill();
+              ctx.strokeStyle = locked ? "rgba(255,255,255,0.18)" : active ? (d.id === "NIGHTMARE" ? "#ff4444" : Config.GOLD_LIGHT) : "rgba(214, 164, 66, 0.4)";
+              ctx.lineWidth = active ? 2.2 : 1.3; ctx.stroke();
+              ctx.fillStyle = locked ? "rgba(255,255,255,0.35)" : active ? (d.id === "NIGHTMARE" ? "#ff9898" : Config.GOLD_LIGHT) : "rgba(255, 232, 185, 0.65)";
+              ctx.font = "bold 13px Georgia, 'Times New Roman', serif";
+              ctx.fillText(locked ? "NIGHTMARE 🔒" : d.id, d.x + d.w * 0.5, d.y + d.h * 0.5 + 1);
             }
           } else if (this.selectedMode === "2P") {
             for (const p2w of this.p2WeaponButtons) {
@@ -3007,6 +3123,55 @@
         },
       };
 
+      const StoryOverlay = {
+        opp: null,
+        fightBtn: { x: Config.WIDTH * 0.5 - 105, y: 470, w: 210, h: 48 },
+        show(opp) { this.opp = opp; },
+        hitTest(pt, onProceed) {
+          const b = this.fightBtn;
+          if ((pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) || true) {
+            SoundFX.playClick(); onProceed(); return true;
+          }
+          return false;
+        },
+        draw(ctx) {
+          const opp = this.opp; if (!opp) return;
+          ctx.save();
+          ctx.fillStyle = "rgba(8, 3, 4, 0.74)"; ctx.fillRect(0, 0, Config.WIDTH, Config.HEIGHT);
+          const px = Config.WIDTH * 0.5 - 340, py = 148, pw = 680, ph = 390;
+          ctx.fillStyle = "rgba(24, 14, 10, 0.96)"; ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 12); ctx.fill();
+          ctx.strokeStyle = opp.glowColor || Config.GOLD_MID; ctx.lineWidth = 2.6; ctx.stroke();
+          ctx.strokeStyle = "rgba(248, 220, 138, 0.35)"; ctx.lineWidth = 1; ctx.strokeRect(px + 10, py + 10, pw - 20, ph - 20);
+
+          // Portrait
+          const cx = Config.WIDTH * 0.5, cy = py + 72;
+          ctx.fillStyle = opp.glowColor; ctx.beginPath(); ctx.arc(cx, cy, 40, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = Config.SILHOUETTE; ctx.beginPath(); ctx.arc(cx, cy - 2, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(cx, cy + 24, 24, 14, 0, 0, Math.PI * 2); ctx.fill();
+          if (opp.headStyle === "kasa") { ctx.beginPath(); ctx.moveTo(cx - 32, cy - 10); ctx.quadraticCurveTo(cx, cy - 34, cx + 32, cy - 10); ctx.closePath(); ctx.fill(); }
+          else if (opp.headStyle === "kabuto" || opp.headStyle === "horned") { ctx.beginPath(); ctx.moveTo(cx - 10, cy - 14); ctx.lineTo(cx - 20, cy - 32); ctx.lineTo(cx - 3, cy - 16); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(cx + 10, cy - 14); ctx.lineTo(cx + 20, cy - 32); ctx.lineTo(cx + 3, cy - 16); ctx.closePath(); ctx.fill(); }
+          ctx.strokeStyle = Config.GOLD_LIGHT; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(cx, cy, 40, 0, Math.PI * 2); ctx.stroke();
+
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillStyle = opp.glowColor; ctx.font = "bold 12px Georgia, 'Times New Roman', serif";
+          ctx.fillText(`TIER ${opp.tier}  •  ${opp.difficulty}  •  ${opp.title.toUpperCase()}`, cx, py + 132);
+          ctx.fillStyle = Config.GOLD_LIGHT; ctx.font = "bold 32px Georgia, 'Times New Roman', serif";
+          ctx.fillText(opp.name, cx, py + 166);
+          ctx.fillStyle = "rgba(255, 228, 185, 0.78)"; ctx.font = "14px Georgia, 'Times New Roman', serif";
+          ctx.fillText(opp.story, cx, py + 208);
+          ctx.fillStyle = "#ffffff"; ctx.font = "italic 17px Georgia, 'Times New Roman', serif";
+          ctx.fillText(opp.quote, cx, py + 254);
+
+          const b = this.fightBtn, bg = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
+          bg.addColorStop(0, "#5c2414"); bg.addColorStop(1, "#2a0c06");
+          ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 8); ctx.fill();
+          ctx.strokeStyle = Config.GOLD_LIGHT; ctx.lineWidth = 2.2; ctx.stroke();
+          ctx.fillStyle = Config.GOLD_LIGHT; ctx.font = "bold 20px Georgia, 'Times New Roman', serif";
+          ctx.fillText("FIGHT (SKIP)", b.x + b.w * 0.5, b.y + b.h * 0.5 + 1);
+          ctx.restore();
+        },
+      };
+
       const LadderUI = {
         currentTier: 0, fightBtn: { x: Config.WIDTH * 0.5 + 15, y: 550, w: 215, h: 52 }, backBtn: { x: Config.WIDTH * 0.5 - 230, y: 550, w: 215, h: 52 },
         hitTest(pt, onFight, onBack) { const hit = (r) => pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h; if (hit(this.fightBtn)) { SoundFX.playClick(); onFight(this.currentTier); return true; } if (hit(this.backBtn)) { SoundFX.playClick(); onBack(); return true; } return false; },
@@ -3044,7 +3209,19 @@
         openShop() { this.phase = "SHOP"; },
         openLadder(player, enemy) { this.phase = "LADDER"; player.energy = 0; enemy.energy = 0; player.resetForRound(); enemy.resetForRound(); Projectiles.clear(); Particles.clear(); Callouts.clear(); CombatSystem.reset(); ShadowEnergySystem.reset(); },
         startTraining(player, enemy) { this.phase = "FIGHTING"; this.roundClock = 99; player.energy = TrainingMode.infiniteEnergy ? 1.0 : 0; enemy.energy = 0; player.resetForRound(); enemy.resetForRound(); TrainingMode.reset(); FrameDataHUD.lastMove = null; Projectiles.clear(); Particles.clear(); Callouts.clear(); CombatSystem.reset(); ShadowEnergySystem.reset(); },
-        resetMatch(player, enemy, resetStats = false) { this.roundNumber = 1; this.playerWins = 0; this.enemyWins = 0; this.lastMatchCoins = 0; if (resetStats) { this.stats = { totalTime: 0, kos: 0, perfectRounds: 0 }; Callouts.maxComboThisRun = 0; } player.energy = 0; enemy.energy = 0; this.startRound(player, enemy); },
+        resetMatch(player, enemy, resetStats = false, showStory = false) {
+          this.roundNumber = 1; this.playerWins = 0; this.enemyWins = 0; this.lastMatchCoins = 0;
+          if (resetStats) { this.stats = { totalTime: 0, kos: 0, perfectRounds: 0 }; Callouts.maxComboThisRun = 0; }
+          player.energy = 0; enemy.energy = 0;
+          if (showStory && GameLoop.gameMode === "TOURNAMENT") {
+            const opp = TournamentConfig[LadderUI.currentTier] || TournamentConfig[0];
+            StoryOverlay.show(opp);
+            player.resetForRound(false); enemy.resetForRound(false); EnemyAI.reset(); Projectiles.clear(); Particles.clear(); Callouts.clear(); CombatSystem.reset(); ShadowEnergySystem.reset();
+            this.phase = "STORY_INTRO";
+          } else {
+            this.startRound(player, enemy);
+          }
+        },
         startRound(player, enemy, preservePlayerHp = false) { this.phase = "ROUND_INTRO"; this.timer = 1.85; this.roundClock = Config.ROUND_START_TIME; this.winnerLabel = ""; this.koReason = "K.O."; this.gongPlayed = false; player.resetForRound(preservePlayerHp); enemy.resetForRound(false); EnemyAI.reset(); Projectiles.clear(); Particles.clear(); Callouts.clear(); CombatSystem.reset(); ShadowEnergySystem.reset(); },
         triggerKO(winnerName) {
           if (this.phase !== "FIGHTING" || GameLoop.gameMode === "TRAINING") return;
@@ -3057,7 +3234,9 @@
         onMatchConcluded() {
           this.phase = "MATCH_END"; if (GameLoop.gameMode === "2P") return;
           const playerWon = this.playerWins >= Config.ROUNDS_TO_WIN;
+          const dCfg = DifficultyConfig[GameLoop.difficulty] || DifficultyConfig.NORMAL;
           let coins = this.playerWins * 30 + (playerWon ? 60 : 0) + (Callouts.maxComboThisRun >= 4 ? 25 : 0) + this.stats.perfectRounds * 40;
+          coins = Math.round(coins * (dCfg.coinMult || 1.0));
           if (GameLoop.gameMode === "TOURNAMENT" && playerWon) coins += EconomyStore.recordTierClear(LadderUI.currentTier);
           this.lastMatchCoins = coins; EconomyStore.addCoins(coins);
         },
@@ -3094,6 +3273,7 @@
           if (this.phase === "LOADOUT") { LoadoutUI.draw(ctx); return; }
           if (this.phase === "SHOP") { ShopUI.draw(ctx); return; }
           if (this.phase === "LADDER") { LadderUI.draw(ctx); return; }
+          if (this.phase === "STORY_INTRO") { StoryOverlay.draw(ctx); return; }
           ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
           if (this.phase === "ROUND_INTRO") {
             const isF = this.timer < 0.65, txt = isF ? "FIGHT!" : (GameLoop.gameMode === "SURVIVAL" ? `WAVE ${SurvivalManager.wave}` : `ROUND ${this.roundNumber}`);
@@ -3113,7 +3293,11 @@
             ctx.fillText(isS ? `TOTAL COINS EARNED: +${SurvivalManager.coinsEarned}   |   BEST COMBO: ${Callouts.maxComboThisRun}` : isCh ? `TIME: ${Math.round(this.stats.totalTime)}s   |   KOs: ${this.stats.kos}   |   MAX COMBO: ${Callouts.maxComboThisRun}   |   +${this.lastMatchCoins} COINS` : `ROUNDS: ${this.playerWins} - ${this.enemyWins}${GameLoop.gameMode !== "2P" ? `   |   +${this.lastMatchCoins} COINS` : ""}`, Config.WIDTH * 0.5, 336);
             const drawBtn = (b, l) => { ctx.shadowBlur = 0; ctx.fillStyle = "rgba(32, 14, 10, 0.9)"; ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 8); ctx.fill(); ctx.strokeStyle = Config.GOLD_MID; ctx.lineWidth = 2.2; ctx.stroke(); ctx.font = "bold 19px Georgia, 'Times New Roman', serif"; ctx.fillStyle = Config.GOLD_LIGHT; ctx.fillText(l, b.x + b.w * 0.5, b.y + b.h * 0.5 + 1); };
             if (isS) { drawBtn(this.leftBtn, "RETRY"); drawBtn(this.rightBtn, "SHOP"); }
-            else if (isT) { drawBtn(this.leftBtn, isCh ? "PLAY AGAIN" : pWon ? "NEXT OPPONENT" : "RETRY"); drawBtn(this.rightBtn, "LADDER"); }
+            else if (isT) {
+              const opp = TournamentConfig[LadderUI.currentTier];
+              if (opp) { ctx.font = "italic 14px Georgia, 'Times New Roman', serif"; ctx.fillStyle = "rgba(255, 228, 185, 0.8)"; ctx.fillText(pWon ? opp.tauntLose : opp.tauntWin, Config.WIDTH * 0.5, 386); }
+              drawBtn(this.leftBtn, isCh ? "PLAY AGAIN" : pWon ? "NEXT OPPONENT" : "RETRY"); drawBtn(this.rightBtn, "LADDER");
+            }
             else { drawBtn(this.leftBtn, "REMATCH"); drawBtn(this.rightBtn, "LOADOUT"); }
           }
           ctx.restore();
@@ -3157,7 +3341,8 @@
           ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r - 2, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = Config.SILHOUETTE;
           ctx.beginPath(); ctx.ellipse(cx, cy + 32, 30, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(cx - 8, cy + 4, 16, 20); ctx.beginPath(); ctx.ellipse(cx, cy - 3, 13, 15.5, 0, 0, Math.PI * 2); ctx.fill();
           if (headStyle === "topknot") { ctx.beginPath(); ctx.ellipse(cx + 6, cy - 18, 7, 5, 0.3, 0, Math.PI * 2); ctx.fill(); }
-          else if (headStyle === "horned") { ctx.beginPath(); ctx.moveTo(cx - 8, cy - 14); ctx.lineTo(cx - 18, cy - 28); ctx.lineTo(cx - 2, cy - 16); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(cx + 8, cy - 14); ctx.lineTo(cx + 18, cy - 28); ctx.lineTo(cx + 2, cy - 16); ctx.closePath(); ctx.fill(); }
+          else if (headStyle === "kasa") { ctx.beginPath(); ctx.moveTo(cx - 28, cy - 10); ctx.quadraticCurveTo(cx, cy - 32, cx + 28, cy - 10); ctx.closePath(); ctx.fill(); }
+          else if (headStyle === "kabuto" || headStyle === "horned") { ctx.beginPath(); ctx.moveTo(cx - 8, cy - 14); ctx.lineTo(cx - 18, cy - 28); ctx.lineTo(cx - 2, cy - 16); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(cx + 8, cy - 14); ctx.lineTo(cx + 18, cy - 28); ctx.lineTo(cx + 2, cy - 16); ctx.closePath(); ctx.fill(); }
           else { ctx.beginPath(); ctx.moveTo(cx - 12, cy - 8); ctx.lineTo(cx - 28, cy - 4); ctx.lineTo(cx - 24, cy + 3); ctx.closePath(); ctx.fill(); }
           ctx.fillStyle = glowColor; ctx.shadowColor = glowColor; ctx.shadowBlur = 8; ctx.beginPath(); ctx.ellipse(cx + (isLeft ? 1 : -1) * 5, cy - 4, 3.2, 1.5, isLeft ? -0.15 : 0.15, 0, Math.PI * 2); ctx.fill(); ctx.restore();
           const rg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r); rg.addColorStop(0, Config.GOLD_LIGHT); rg.addColorStop(0.5, Config.GOLD_MID); rg.addColorStop(1, Config.GOLD_DARK);
@@ -3275,6 +3460,7 @@
             if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
             const k = e.key.toLowerCase();
             if (RoundManager.phase === "LOADING") { if (!e.repeat) LoadingScreen.skip(); return; }
+            if (RoundManager.phase === "STORY_INTRO") { if (!e.repeat && (k === "enter" || k === " " || k === "escape")) { SoundFX.playClick(); RoundManager.startRound(GameLoop.player, GameLoop.enemy); } return; }
             if (!e.repeat) {
               if (KeybindManager.handleKeyDown(k)) return;
               if (k === "escape" && TouchLayoutEditor.isOpen) { SoundFX.playClick(); TouchLayoutEditor.close(); return; }
@@ -3313,6 +3499,7 @@
           if (RoundManager.phase === "LOADOUT") { LoadoutUI.hitTest(pt, this.callbacks); return; }
           if (RoundManager.phase === "SHOP") { ShopUI.hitTest(pt, this.callbacks.onOpenLoadout, this.callbacks.onCosmeticChange); return; }
           if (RoundManager.phase === "LADDER") { LadderUI.hitTest(pt, this.callbacks.onStartTournamentTier, this.callbacks.onOpenLoadout); return; }
+          if (RoundManager.phase === "STORY_INTRO") { StoryOverlay.hitTest(pt, () => RoundManager.startRound(GameLoop.player, GameLoop.enemy)); return; }
           const mb = HUD.muteBtn; if (Math.hypot(pt.x - mb.x, pt.y - mb.y) <= mb.r + 8) { SoundFX.toggleMute(); SoundFX.playClick(); return; }
           const fb = HUD.fullscreenBtn; if (Math.hypot(pt.x - fb.x, pt.y - fb.y) <= fb.r + 8) { SoundFX.playClick(); FullscreenHelper.toggle(); return; }
           if (this.callbacks.isPaused()) { PauseMenu.hitTest(pt, this.callbacks.onTogglePause, this.callbacks.onRestartMatch, this.callbacks.onOpenLoadout); return; }
@@ -3513,7 +3700,7 @@
               this.gameMode = "TOURNAMENT"; this.arenaId = opp.arenaId; this.difficulty = opp.difficulty;
               this.player.setWeapon(LoadoutUI.selectedWeapon); this.enemy.setWeapon(opp.weaponId);
               this.enemy.applyBossTraits(opp); this.isPaused = false; this.hintElapsed = 0;
-              SoundFX.setPaused(false); RoundManager.resetMatch(this.player, this.enemy, resetStats || tierIndex === 0);
+              SoundFX.setPaused(false); RoundManager.resetMatch(this.player, this.enemy, resetStats || tierIndex === 0, true);
             },
             onStartSurvival: (p1Weapon) => {
               this.gameMode = "SURVIVAL"; this.player.setWeapon(p1Weapon); this.player.energy = 0;
