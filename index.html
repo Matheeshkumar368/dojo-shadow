@@ -830,8 +830,13 @@
       const Poses = {
         idle: { pelvisY: -74, pelvisAngle: 6, torsoAngle: 12, neckAngle: -8, headAngle: -4, lUpperArm: -112, lLowerArm: -28, rUpperArm: 56, rLowerArm: -34, lUpperLeg: 126, lLowerLeg: 54, lFoot: -90, rUpperLeg: 226, rLowerLeg: -48, rFoot: -90, katanaAngle: 18 },
         idleSamurai: { pelvisY: -86, pelvisAngle: 4, torsoAngle: 12, neckAngle: -10, headAngle: -5, lUpperArm: 26, lLowerArm: -78, rUpperArm: 38, rLowerArm: -82, lUpperLeg: 146, lLowerLeg: 30, lFoot: -86, rUpperLeg: 212, rLowerLeg: -32, rFoot: -90, katanaAngle: -26 },
-        walkForward: { pelvisY: -84, pelvisAngle: 8, torsoAngle: 14, neckAngle: -12, headAngle: -8, lUpperArm: 26, lLowerArm: -92, rUpperArm: -38, rLowerArm: -82, lUpperLeg: 132, lLowerLeg: 28, lFoot: -82, rUpperLeg: 222, rLowerLeg: -26, rFoot: -94, katanaAngle: 20 },
-        walkBackward: { pelvisY: -87, pelvisAngle: -2, torsoAngle: 6, neckAngle: -4, headAngle: -4, lUpperArm: 44, lLowerArm: -76, rUpperArm: -18, rLowerArm: -70, lUpperLeg: 152, lLowerLeg: 26, lFoot: -88, rUpperLeg: 204, rLowerLeg: -34, rFoot: -88, katanaAngle: 28 },
+        walkForward: { pelvisY: -82, pelvisAngle: 9, torsoAngle: 18, neckAngle: -14, headAngle: -8, lUpperArm: 26, lLowerArm: -92, rUpperArm: -38, rLowerArm: -82, lUpperLeg: 132, lLowerLeg: 28, lFoot: -82, rUpperLeg: 222, rLowerLeg: -26, rFoot: -94, katanaAngle: 20 },
+        walkBackward: { pelvisY: -85, pelvisAngle: -2, torsoAngle: 4, neckAngle: -4, headAngle: -4, lUpperArm: 44, lLowerArm: -76, rUpperArm: -18, rLowerArm: -70, lUpperLeg: 152, lLowerLeg: 26, lFoot: -88, rUpperLeg: 204, rLowerLeg: -34, rFoot: -88, katanaAngle: 28 },
+        pivotStep: { pelvisY: -68, pelvisAngle: 4, torsoAngle: 6, neckAngle: -6, headAngle: -4, lUpperArm: 32, lLowerArm: -86, rUpperArm: 42, rLowerArm: -78, lUpperLeg: 132, lLowerLeg: 52, lFoot: -90, rUpperLeg: 220, rLowerLeg: -44, rFoot: -90, katanaAngle: 14 },
+        brakePlant: { pelvisY: -72, pelvisAngle: -2, torsoAngle: -4, neckAngle: 2, headAngle: -2, lUpperArm: -88, lLowerArm: -42, rUpperArm: 52, rLowerArm: -48, lUpperLeg: 136, lLowerLeg: 42, lFoot: -90, rUpperLeg: 222, rLowerLeg: -42, rFoot: -90, katanaAngle: 12 },
+        dashForward: { pelvisY: -68, pelvisAngle: 16, torsoAngle: 26, neckAngle: -16, headAngle: -10, lUpperArm: -42, lLowerArm: -72, rUpperArm: 48, rLowerArm: -78, lUpperLeg: 118, lLowerLeg: 62, lFoot: -88, rUpperLeg: 238, rLowerLeg: -26, rFoot: -94, katanaAngle: 18 },
+        dashBack: { pelvisY: -78, pelvisAngle: -8, torsoAngle: -6, neckAngle: 4, headAngle: -2, lUpperArm: 52, lLowerArm: -102, rUpperArm: 64, rLowerArm: -96, lUpperLeg: 146, lLowerLeg: 36, lFoot: -86, rUpperLeg: 210, rLowerLeg: -42, rFoot: -88, katanaAngle: -48 },
+        combatRoll: { pelvisY: -44, pelvisAngle: 34, torsoAngle: 52, neckAngle: -28, headAngle: -18, lUpperArm: 42, lLowerArm: -115, rUpperArm: 56, rLowerArm: -112, lUpperLeg: 82, lLowerLeg: 118, lFoot: -62, rUpperLeg: 252, rLowerLeg: -110, rFoot: -68, katanaAngle: 24 },
         crouch: { pelvisY: -54, pelvisAngle: 10, torsoAngle: 22, neckAngle: -16, headAngle: -10, lUpperArm: 46, lLowerArm: -98, rUpperArm: -24, rLowerArm: -92, lUpperLeg: 112, lLowerLeg: 82, lFoot: -96, rUpperLeg: 238, rLowerLeg: -78, rFoot: -86, katanaAngle: 15 },
         jumpPrep: { pelvisY: -58, pelvisAngle: 14, torsoAngle: 28, neckAngle: -16, headAngle: -10, lUpperArm: -28, lLowerArm: -52, rUpperArm: -48, rLowerArm: -45, lUpperLeg: 114, lLowerLeg: 84, lFoot: -92, rUpperLeg: 236, rLowerLeg: -76, rFoot: -88, katanaAngle: 32 },
         jumpTakeoff: { pelvisY: -96, pelvisAngle: -4, torsoAngle: 6, neckAngle: -4, headAngle: -4, lUpperArm: 108, lLowerArm: -48, rUpperArm: 74, rLowerArm: -56, lUpperLeg: 168, lLowerLeg: 12, lFoot: -42, rUpperLeg: 196, rLowerLeg: -14, rFoot: -48, katanaAngle: -18 },
@@ -1701,6 +1706,7 @@
           if (!preserveHp) { this.hp = 1.0; this.chipHp = 1.0; }
           this.walkCycle = 0; this.state = "idle"; this.stateTimer = 0; this.currentMove = null; this.movePhase = "windup";
           this.jumpStage = "none"; this.jumpStageTimer = 0;
+          this.prevMoveX = 0; this.lastTapDir = 0; this.lastTapTime = -1; this.pivotTimer = 0; this.brakeTimer = 0; this.dashDir = 1;
           this.hasHitThisSwing = false; this.secondDashReset = false; this.comboQueued = false; this.shurikenCooldown = 0;
           this.rig.trailPoints = []; this.rig.afterimages = []; this.rig.currentPose = { ...(this.isSamurai ? Poses.idleSamurai : Poses.idle) };
           this.rig.resetChains(this.x, Config.GROUND_Y - 135); this.syncPlayerCosmetics();
@@ -1733,7 +1739,7 @@
           if (["katana", "dual_swords", "long_sword", "axe", "staff"].includes(this.weaponId)) return isDown ? "weaponFinisher" : "weaponSlash1";
           return "jab";
         }
-        isInvulnerable() { return ["knockdown", "getup", "ko"].includes(this.state); }
+        isInvulnerable() { return ["knockdown", "getup", "ko", "roll"].includes(this.state); }
         getHurtbox() { return { left: this.x - 28, right: this.x + 28, top: this.crouching ? this.joints.headCenter.y - 6 : this.joints.headCenter.y - 18, bottom: this.y }; }
         getActiveHitbox() {
           if (this.state !== "attack" || this.movePhase !== "active" || !this.currentMove || this.hasHitThisSwing) return null;
@@ -1785,12 +1791,14 @@
             const spinRate = this.state === "attack" && this.movePhase === "active" ? 20 : 3.2;
             this.rig.spinAngle = (this.rig.spinAngle || 0) + dt * spinRate;
           }
-          // Update facing: face opponent on crossover (grounded or airborne idle), or face movement in solo mode
+          // Update facing: lock during active attack frames; flip cleanly on crossover in idle/recovery/solo
           if (opponent && (this.state === "idle" || (this.state === "attack" && this.movePhase === "recovery"))) {
             if (Math.abs(opponent.x - this.x) > 10) this.facing = opponent.x >= this.x ? 1 : -1;
           } else if (!opponent && this.state === "idle" && manualInput && Math.abs(manualInput.moveX) > 0.1) {
             this.facing = manualInput.moveX > 0 ? 1 : -1;
           }
+          if (this.pivotTimer > 0) this.pivotTimer = Math.max(0, this.pivotTimer - dt);
+          if (this.brakeTimer > 0) this.brakeTimer = Math.max(0, this.brakeTimer - dt);
 
           let activeInput = manualInput;
           if (useAI && !controlsLocked && opponent && this.state !== "ko") {
@@ -1849,52 +1857,103 @@
           else if (this.state === "blockstun") { addBreathing = false; this.jumpStage = "none"; targetPose = this.crouching ? Poses.guardCrouch : Poses.guard; poseSpeed = 28; easeMode = "snap"; this.vx *= Math.exp(-12 * dt); this.blocking = true; this.stateTimer -= dt; if (this.stateTimer <= 0) this.state = "idle"; }
           else if (this.state === "knockdown") { addBreathing = false; this.jumpStage = "none"; targetPose = Poses.knockdown; poseSpeed = 16; this.vx *= Math.exp(-6 * dt); if (this.grounded) { this.stateTimer -= dt; if (this.stateTimer <= 0) { this.state = "getup"; this.stateTimer = 0.28; } } }
           else if (this.state === "getup") { addBreathing = false; this.jumpStage = "none"; targetPose = Poses.getup; poseSpeed = 14; this.vx = 0; this.stateTimer -= dt; if (this.stateTimer <= 0) this.state = "idle"; }
-          else {
+          else if (this.state === "dash") {
+            addBreathing = false; this.jumpStage = "none";
+            const isFwd = this.dashDir * this.facing > 0;
+            targetPose = isFwd ? Poses.dashForward : Poses.dashBack;
+            poseSpeed = 30; easeMode = "snap";
+            this.vx *= Math.exp((isFwd ? -4.5 : -3.5) * dt);
+            this.stateTimer -= dt;
+            if (this.stateTimer <= 0) { this.state = "idle"; this.brakeTimer = 0.08; }
+          } else if (this.state === "roll") {
+            addBreathing = false; this.jumpStage = "none";
+            targetPose = this.stateTimer > 0.09 ? Poses.combatRoll : Poses.guardCrouch;
+            poseSpeed = 28; easeMode = "snap";
+            this.vx *= Math.exp(-3.2 * dt);
+            this.crouching = true;
+            this.stateTimer -= dt;
+            if (this.stateTimer <= 0) { this.state = "idle"; this.crouching = false; }
+          } else {
             if (activeInput && !controlsLocked) {
-              if (activeInput.down && this.grounded && this.jumpStage === "none") this.crouching = true; else moveX = activeInput.moveX;
-              if (activeInput.jump && this.grounded && this.jumpStage !== "prep" && this.jumpStage !== "takeoff") {
-                this.jumpStage = "prep"; this.jumpStageTimer = 0.055;
+              const rawMx = activeInput.moveX || 0;
+              if (this.grounded && this.jumpStage === "none" && rawMx !== 0 && this.prevMoveX === 0) {
+                if (rawMx === this.lastTapDir && (time - this.lastTapTime) <= 0.28) {
+                  this.lastTapDir = 0;
+                  if (activeInput.down || this.crouching) {
+                    this.state = "roll"; this.dashDir = rawMx; this.stateTimer = 0.34;
+                    this.vx = rawMx * 490; Particles.spawnDust(this.x, Config.GROUND_Y, 6); SoundFX.playWhoosh("unarmed");
+                  } else if (rawMx * this.facing > 0) {
+                    this.state = "dash"; this.dashDir = rawMx; this.stateTimer = 0.20;
+                    this.vx = rawMx * 560; Particles.spawnDust(this.x, Config.GROUND_Y, 6); SoundFX.playWhoosh("unarmed");
+                  } else {
+                    this.state = "dash"; this.dashDir = rawMx; this.stateTimer = 0.22;
+                    this.vx = rawMx * 440; this.vy = -165; this.grounded = false;
+                    Particles.spawnDust(this.x, Config.GROUND_Y, 5); SoundFX.playWhoosh("unarmed");
+                  }
+                } else {
+                  this.lastTapDir = rawMx; this.lastTapTime = time;
+                }
               }
-              if (this.grounded && !this.crouching) {
-                this.autoGuardReady = useAI ? (!!activeInput.wantGuard || moveX * this.facing <= 0) : (moveX * this.facing <= 0);
-                if (this.autoGuardReady && opponent && opponent.state === "attack" && moveX * this.facing < 0) this.blocking = true;
+              if (this.state === "idle") {
+                if (this.grounded && rawMx !== 0 && this.prevMoveX !== 0 && rawMx !== this.prevMoveX) {
+                  this.pivotTimer = 0.065; Particles.spawnDust(this.x, Config.GROUND_Y, 3);
+                } else if (this.grounded && rawMx === 0 && this.prevMoveX !== 0 && Math.abs(this.vx) > 120) {
+                  this.brakeTimer = 0.09;
+                }
+                if (activeInput.down && this.grounded && this.jumpStage === "none") this.crouching = true; else moveX = rawMx;
+                if (activeInput.jump && this.grounded && this.jumpStage !== "prep" && this.jumpStage !== "takeoff") {
+                  this.jumpStage = "prep"; this.jumpStageTimer = 0.055;
+                }
+                if (this.grounded && !this.crouching) {
+                  this.autoGuardReady = useAI ? (!!activeInput.wantGuard || moveX * this.facing <= 0) : (moveX * this.facing <= 0);
+                  if (this.autoGuardReady && opponent && opponent.state === "attack" && moveX * this.facing < 0) this.blocking = true;
+                }
               }
-            } else if (this.grounded) this.autoGuardReady = true;
-
-            if (this.jumpStage === "prep") {
-              addBreathing = false; targetPose = Poses.jumpPrep; poseSpeed = 30; easeMode = "snap"; this.vx *= Math.exp(-14 * dt);
-              this.jumpStageTimer -= dt;
-              if (this.jumpStageTimer <= 0) {
-                this.vy = Config.JUMP_VELOCITY; this.grounded = false;
-                this.jumpStage = "takeoff"; this.jumpStageTimer = 0.07;
-                Particles.spawnDust(this.x, Config.GROUND_Y, 7);
-              }
-            } else if (!this.grounded) {
-              addBreathing = false; this.vx = moveX * Config.WALK_SPEED * 0.88;
-              if (this.jumpStage === "takeoff") {
-                targetPose = Poses.jumpTakeoff; poseSpeed = 28; easeMode = "snap";
-                this.jumpStageTimer -= dt;
-                if (this.jumpStageTimer <= 0) this.jumpStage = "rise";
-              } else if (this.vy < -120) {
-                this.jumpStage = "rise"; targetPose = Poses.jumpRise; poseSpeed = 18;
-              } else {
-                this.jumpStage = "fall"; targetPose = Poses.jumpFall; poseSpeed = 15;
-              }
-            } else if (this.jumpStage === "land") {
-              addBreathing = false; targetPose = Poses.landRecovery; poseSpeed = 26; easeMode = "snap"; this.vx *= Math.exp(-12 * dt);
-              this.jumpStageTimer -= dt;
-              if (this.jumpStageTimer <= 0 || Math.abs(moveX) > 0.1) this.jumpStage = "none";
+              this.prevMoveX = rawMx;
             } else {
-              const targetVx = (this.grounded && !this.crouching)
-                ? moveX * (moveX * this.facing > 0 ? Config.WALK_SPEED : Config.BACK_WALK_SPEED)
-                : 0;
-              const accel = Math.abs(targetVx) > 1 ? 18 : 14;
-              this.vx = MathUtil.damp(this.vx, targetVx, accel, dt);
-              if (Math.abs(this.vx) < 4 && Math.abs(targetVx) < 1) this.vx = 0;
-              const isMoving = this.grounded && (Math.abs(moveX) > 0.05 || Math.abs(this.vx) > 22);
-              if (this.blocking) targetPose = Poses.guard; else if (this.crouching) targetPose = Poses.crouch;
-              else if (isMoving) { targetPose = this.vx * this.facing >= 0 ? Poses.walkForward : Poses.walkBackward; this.walkCycle += dt * (this.vx * this.facing >= 0 ? 1 : -1); }
-              else if (["ROUND_END", "MATCH_END"].includes(RoundManager.phase) && this.hp > 0) targetPose = Poses.victory;
+              this.prevMoveX = 0;
+              if (this.grounded) this.autoGuardReady = true;
+            }
+
+            if (this.state === "idle") {
+              if (this.jumpStage === "prep") {
+                addBreathing = false; targetPose = Poses.jumpPrep; poseSpeed = 30; easeMode = "snap"; this.vx *= Math.exp(-14 * dt);
+                this.jumpStageTimer -= dt;
+                if (this.jumpStageTimer <= 0) {
+                  this.vy = Config.JUMP_VELOCITY; this.grounded = false;
+                  this.jumpStage = "takeoff"; this.jumpStageTimer = 0.07;
+                  Particles.spawnDust(this.x, Config.GROUND_Y, 7);
+                }
+              } else if (!this.grounded) {
+                addBreathing = false; this.vx = moveX * Config.WALK_SPEED * 0.88;
+                if (this.jumpStage === "takeoff") {
+                  targetPose = Poses.jumpTakeoff; poseSpeed = 28; easeMode = "snap";
+                  this.jumpStageTimer -= dt;
+                  if (this.jumpStageTimer <= 0) this.jumpStage = "rise";
+                } else if (this.vy < -120) {
+                  this.jumpStage = "rise"; targetPose = Poses.jumpRise; poseSpeed = 18;
+                } else {
+                  this.jumpStage = "fall"; targetPose = Poses.jumpFall; poseSpeed = 15;
+                }
+              } else if (this.jumpStage === "land") {
+                addBreathing = false; targetPose = Poses.landRecovery; poseSpeed = 26; easeMode = "snap"; this.vx *= Math.exp(-12 * dt);
+                this.jumpStageTimer -= dt;
+                if (this.jumpStageTimer <= 0 || Math.abs(moveX) > 0.1) this.jumpStage = "none";
+              } else {
+                const targetVx = (this.grounded && !this.crouching)
+                  ? moveX * (moveX * this.facing > 0 ? Config.WALK_SPEED : Config.BACK_WALK_SPEED)
+                  : 0;
+                const accel = Math.abs(targetVx) > 1 ? 16 : 13;
+                this.vx = MathUtil.damp(this.vx, targetVx, accel, dt);
+                if (Math.abs(this.vx) < 4 && Math.abs(targetVx) < 1) this.vx = 0;
+                const isMoving = this.grounded && (Math.abs(moveX) > 0.05 || Math.abs(this.vx) > 22);
+                if (this.blocking) targetPose = Poses.guard;
+                else if (this.crouching) targetPose = Poses.crouch;
+                else if (this.pivotTimer > 0) { targetPose = Poses.pivotStep; poseSpeed = 28; easeMode = "snap"; }
+                else if (this.brakeTimer > 0 && !isMoving) { targetPose = Poses.brakePlant; poseSpeed = 22; }
+                else if (isMoving) { targetPose = this.vx * this.facing >= 0 ? Poses.walkForward : Poses.walkBackward; this.walkCycle += dt * (this.vx * this.facing >= 0 ? 1 : -1); }
+                else if (["ROUND_END", "MATCH_END"].includes(RoundManager.phase) && this.hp > 0) targetPose = Poses.victory;
+              }
             }
           }
 
@@ -3271,6 +3330,7 @@
 
         resolvePushbox() {
           if (this.player.state === "ko" || this.enemy.state === "ko") return;
+          if (this.player.state === "roll" || this.enemy.state === "roll") return;
           if (Math.abs(this.player.y - this.enemy.y) > 55) return;
           const dx = this.enemy.x - this.player.x, dist = Math.abs(dx);
           if (dist < Config.PUSHBOX_MIN_DIST) {
